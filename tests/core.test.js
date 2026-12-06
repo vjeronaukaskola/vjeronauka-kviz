@@ -6,11 +6,26 @@ const path=require('node:path');
 const {createHash}=require('node:crypto');
 const VQ=require('../js/core.js');
 const P=require('../js/progress.js');
-const raw=vm.runInNewContext(['init.js',...Array.from({length:20},(_,i)=>'lesson-'+String(i+1).padStart(2,'0')+'.js'),'lessons.js'].map(p=>fs.readFileSync(path.join(__dirname,'../data',p),'utf8')).join('\n')+'\n;({lessons,clozeSpecs,clozeExtras})');
+const raw=vm.runInNewContext(['init.js',...fs.readdirSync(path.join(__dirname,'../data')).filter(f=>/^lesson-\d+\.js$/.test(f)).sort(),'lessons.js'].map(p=>fs.readFileSync(path.join(__dirname,'../data',p),'utf8')).join('\n')+'\n;({lessons,clozeSpecs,clozeExtras})');
 const {lessons,clozeSpecs,clozeExtras}=JSON.parse(JSON.stringify(raw));
 function fresh(l){return {...VQ.createAttempt(l),exercisePosition:0,exerciseStates:l.exercises.map(e=>({bank:e.parts.map((_,i)=>i),chosen:[],selected:null,solved:false,revealed:false,checked:false,bad:false,feedback:""})),clozePosition:0,clozeStates:l.exercises.map(()=>null)}}
 const l=lessons[0];
-test('Svi nastavni podaci i ID-evi',()=>assert.deepEqual(VQ.validateData(lessons,clozeSpecs,clozeExtras),{lessons:20,questions:760,exercises:320,cloze:320,ids:1420}));
+
+test('Posljedice griješenja: 50 pitanja, potpuna tabela, dova, hadisi i pojmovnik',()=>{
+  const n=lessons[20];assert.equal(n.id,'posljedice-grijesenja');assert.equal(n.questions.length,50);
+  assert.equal(n.exercises.length,33);assert.equal(n.questions.filter(q=>q.afterIntro).length,46);
+  assert.deepEqual(n.tables.map(t=>t.rows.length),[5,5]);
+  assert.equal(n.exercises.filter(e=>e.kind==='Hadis').length,13);
+  assert.equal(n.exercises.filter(e=>e.kind==='Dova').length,6);
+  assert.equal(n.questions.filter(q=>q.section==='Saznajmo o drugima').length,7);
+  for(const term of ['teolog','rabin','Mesija'])assert.ok(n.questions.some(q=>q.section==='Nauči nove pojmove'&&q.q.toLowerCase().includes(term.toLowerCase())));
+  for(const e of n.exercises)assert.ok(e.parts.every(w=>w&&!/\s/.test(w)));
+  const full=n.exercises.findIndex(e=>e.title==='Dova · cijeli tekst');
+  assert.equal(clozeSpecs[20][full].length,15);
+  assert.ok(n.exercises[full].parts.includes('Te'));
+  assert.ok(n.exercises[full].parts.includes('Tebi'));
+});
+test('Svi nastavni podaci i ID-evi',()=>assert.deepEqual(VQ.validateData(lessons,clozeSpecs,clozeExtras),{lessons:21,questions:810,exercises:353,cloze:353,ids:1537}));
 
 // Otisak izvornog sadržaja: main 49ea98a99208a40d961975a70c04c54586d222a7.
 // Mijenjati samo nakon odobrene izmjene gradiva, nikada radi utišavanja testa.
@@ -22,12 +37,12 @@ function canonicalContent(value){
 }
 const digest=value=>createHash('sha256').update(JSON.stringify(value)).digest('hex');
 test('Sve formulacije, objašnjenja, izvori i dopune odgovaraju izvornom sadržaju',()=>{
-  assert.equal(digest(canonicalContent({lessons,clozeSpecs,clozeExtras})),
+  assert.equal(digest(canonicalContent({lessons:lessons.slice(0,20),clozeSpecs:clozeSpecs.slice(0,20),clozeExtras:clozeExtras.slice(0,20)})),
     '7f8ec611d4174c10ff2037924c7669a78ea5f727eff5440fe4a405a7d29cdfc7');
   for(const specs of clozeSpecs)for(const words of specs)assert.ok(words.length>=2&&words.length<=15);
 });
 test('Trajni ID-evi ostaju isti kao u verziji 2.0 (0d56eb3)',()=>{
-  const ids=lessons.map(l=>({id:l.id,questions:l.questions.map(q=>q.id),
+  const ids=lessons.slice(0,20).map(l=>({id:l.id,questions:l.questions.map(q=>q.id),
     exercises:l.exercises.map(e=>[e.id,e.clozeId])}));
   assert.equal(digest(ids),'85d255037c894d29d8a545fe2520d8436863d16281bab85b63484f563c2bcad5');
 });
@@ -47,7 +62,7 @@ test('Djelimičan nasumični kviz ne boduje prazne ni neprovjerene odgovore kao 
   s.checked.forEach((checked,i)=>{if(checked)VQ.record(l,s,m,i)});
   assert.deepEqual(VQ.wrongIds(l,m),[qs[1].id]);
   const totals=VQ.summarize(lessons,states,m);
-  assert.equal(totals.total-totals.checked,758);
+  assert.equal(totals.total-totals.checked,808);
   assert.equal(totals.wrong,1);
 });
 
@@ -63,6 +78,8 @@ test('Napredak 2.0.1 zadržava nasumični pokušaj, vježbe, historiju i najbolj
   assert.equal(extra.attempts[l.id],saved.extra.attempts[l.id]);
   assert.equal(extra.board,true);
   assert.equal(P.best(extra.history,l.id,l.questions.length),.9);
+  assert.equal(r.states[20].answers.length,50);
+  assert.ok(r.states[20].answers.every(a=>a===null));
   const again=VQ.restore(lessons,JSON.parse(JSON.stringify({...VQ.snapshot(lessons,r.states,r.mastery,r.last),extra})),fresh,clozeSpecs,clozeExtras);
   assert.deepEqual(again.states,r.states);
 });
