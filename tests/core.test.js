@@ -4,7 +4,7 @@ const fs=require('node:fs');
 const vm=require('node:vm');
 const path=require('node:path');
 const VQ=require('../js/core.js');
-const raw=vm.runInNewContext(fs.readFileSync(path.join(__dirname,'../data/lessons.js'),'utf8')+'\n;({lessons,clozeSpecs,clozeExtras})');
+const raw=vm.runInNewContext(['init.js',...Array.from({length:20},(_,i)=>'lesson-'+String(i+1).padStart(2,'0')+'.js'),'lessons.js'].map(p=>fs.readFileSync(path.join(__dirname,'../data',p),'utf8')).join('\n')+'\n;({lessons,clozeSpecs,clozeExtras})');
 const {lessons,clozeSpecs,clozeExtras}=JSON.parse(JSON.stringify(raw));
 function fresh(l){return {...VQ.createAttempt(l),exercisePosition:0,exerciseStates:l.exercises.map(e=>({bank:e.parts.map((_,i)=>i),chosen:[],selected:null,solved:false,revealed:false,checked:false,bad:false,feedback:""})),clozePosition:0,clozeStates:l.exercises.map(()=>null)}}
 const l=lessons[0];
