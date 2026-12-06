@@ -2,7 +2,7 @@ const $=id=>document.getElementById(id);
 const requestedLesson=new URLSearchParams(location.search).get('lekcija');
 const entryLessonIndex=Math.max(0,lessons.findIndex(item=>item.id===requestedLesson));
 let lessonIndex=entryLessonIndex,activeScreen='login';
-const STORAGE_KEY='vjeronauka-kviz-v2';
+const STORAGE_KEY=VQS.storageKey;
 function localStore(){try{return window.localStorage}catch{return null}}
 function mixedIndices(length){const values=Array.from({length},(_,i)=>i);for(let i=length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[values[i],values[j]]=[values[j],values[i]];}if(values.every((n,i)=>n===i))values.push(values.shift());return values;}
 function newExerciseState(ex){return {bank:mixedIndices(ex.parts.length),chosen:[],solved:false,revealed:false,checked:false,selected:null,feedback:'',bad:false};}
@@ -211,3 +211,5 @@ $('revealCloze').onclick=()=>{const s=currentCloze();s.revealed=true;s.solved=fa
 
 applyBoard();show('login');initializing=false;$('storageStatus').textContent='Napredak se čuva na ovom pregledniku.';
 if((location.protocol==='https:'||location.hostname==='localhost'||location.hostname==='127.0.0.1')&&'serviceWorker' in navigator){navigator.serviceWorker.register('./sw.js').then(reg=>{function offer(){if(reg.waiting){$('reloadUpdate').hidden=false;$('reloadUpdate').onclick=async()=>{await saveProgress();reg.waiting.postMessage('ACTIVATE')}}}offer();reg.addEventListener('updatefound',()=>{const worker=reg.installing;worker?.addEventListener('statechange',()=>{if(worker.state==='installed')offer()})});reg.update().catch(()=>{});let controlled=!!navigator.serviceWorker.controller;navigator.serviceWorker.addEventListener('controllerchange',()=>{if(controlled)location.reload();controlled=true})}).catch(()=>{$('storageStatus').textContent+=' Offline keš nije dostupan.'})}
+
+VQS.mount({save:saveProgress});

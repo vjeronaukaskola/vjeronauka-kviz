@@ -1,5 +1,11 @@
 # Vjeronauka – kviz 2.1 (priprema izdanja)
 
+## Odjava i odvojeni učenici
+
+Napredak se ne šalje na server i nije vezan za IP adresu. Svaki preglednik ima svoju lokalnu pohranu. Dugme „Odjavi se” čuva napredak i otvara izbor lokalnog profila; „Novi učenik” pravi prazan profil bez brisanja prethodnog. Odabirom ranijeg profila nastavlja se njegov napredak. Postojeći napredak iz verzije 2.0.1 pripada profilu „Učenik 1”. Odjava ostaje aktivna nakon osvježavanja i obavještava druge otvorene kartice istog preglednika.
+
+Ovo nisu sigurni računi: osobe na istom pregledniku mogu izabrati bilo koji lokalni profil. Ne unose se imena, lozinke ni IP adrese. Za prijenos na drugi uređaj služi izvoz/uvoz; novi uređaj ili preglednik počinje od nule. Brisanje napretka odnosi se samo na trenutno odabrani profil. IP adrese nisu identitet učenika: više uređaja može dijeliti istu javnu adresu.
+
 ## Izdanje 2.1
 
 Razvojna grana je `development/v2.1`, izvedena iz objavljenog `main` commita `fa5a576`. Nije odobreno spajanje ni zamjena javnog kviza.
