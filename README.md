@@ -1,8 +1,7 @@
 # vjeronauka-kviz
-## Ogledni čas za VIII razred
 
-[Vrednovanje djela u Zakonu Božijem — otvori interaktivni čas](https://vjeronaukaskola.github.io/vjeronauka-kviz/ogledni-cas/)
+Interaktivni kviz iz vjeronauke za VIII razred osnovne škole, za učenje i pripremu za takmičenje.
 
-Čas od 45 minuta za 16–19 učenika: priprema, prezentacija, grupne aktivnosti, kviz i materijali za štampanje.
+[Otvori kviz](https://vjeronaukaskola.github.io/vjeronauka-kviz/)
 
-[Preuzmi komplet za rad bez interneta](ogledni-cas/Ogledni-cas-komplet.zip) · [Upute](ogledni-cas/Upute.txt)
+Sadrži 20 lekcija (str. 6–79), 760 pitanja s objašnjenjima, 320 tekstova za slaganje i 320 vježbi dopunjavanja. Samostalni HTML radi i bez interneta.
