@@ -1,10 +1,36 @@
-# Vjeronauka – kviz 2.0.1 (razvojna verzija)
+# Vjeronauka – kviz 2.1 (priprema izdanja)
+
+## Izdanje 2.1
+
+Razvojna grana je `development/v2.1`, izvedena iz objavljenog `main` commita `fa5a576`. Nije odobreno spajanje ni zamjena javnog kviza.
+
+- Ispravljen ponovni upis identičnog napretka nakon privremenog kvara dnevnika ili glavne pohrane. Neuspjeli pokušaj više ne vraća status prethodnog uspješnog upisa. Upozorenje za noviji neuspjeli upis ostaje vidljivo i kada se raniji upis završi naknadno.
+- Najbolji puni rezultat sada zahtijeva i puni broj pitanja lekcije; uvezeni rezultat manjeg podskupa ne može podići najbolji puni rezultat.
+- Pregled prikazuje broj tačnih odgovora, a svaka lekcija tačne, netačne i još neprovjerene odgovore. Rezultat pokušaja izričito navodi neodgovorena pitanja; ona se ne računaju kao pogrešna.
+- Format napretka ostaje `version: 2`, ključ `vjeronauka-kviz-v2`. Fixture `tests/fixtures/progress-2.0.1.json` napravljen je prije izmjena logike iz verzije 2.0.1; testira očuvanost redoslijeda, odgovora, slaganja, dopunjavanja, historije i najboljeg rezultata.
+- GitHub Actions provjerava `main` i sve `development/**` grane. Offline keš je `vjeronauka-v2-1-dev-1`.
+- Nastavni sadržaji, trajni identifikatori i stari samostalni HTML nisu mijenjani.
+
+## Plan razvoja po fazama
+
+| Verzija | Sadržaj | Stanje |
+| --- | --- | --- |
+| 2.0 | Reorganizacija, lokalni napredak, početna stranica | Završeno i objavljeno kao 2.0.1. |
+| 2.1 | Ponavljanje grešaka, statistika, nasumični kvizovi | Implementirano; izdanje na razvojnoj grani čeka pregled i odobrenje. |
+| 2.2 | Takmičarski režim, nove vrste pitanja, kartice | Planirano; nije dio ovog izdanja. |
+| 2.3 | Odgojni zadaci, audio, ishodi učenja | Planirano. |
+| 2.4 | Nastavnički panel, štampanje i izvoz testova | Planirano; postojeći izvoz napretka nije izvoz testova. |
+| 2.5 | Instaliranje na telefon i offline rad | Djelimično: offline postoji; instalacija aplikacije je planirana. |
+| 3.0 | Razredi 1–9, sigurni računi i odjeljenja | Planirano; trenutna aplikacija obrađuje 8. razred bez računa. |
+| 4.0 | AI mentor, individualizirano učenje, pomoć nastavniku | Planirano. |
+
+Prije objave 2.1 ručno provjeriti dodir, orijentaciju i nastavak nakon zatvaranja na stvarnom telefonu (posebno Safari), te čitljivost, odabir i pomjeranje riječi na fizičkoj pametnoj tabli. Automatizirana provjera širine ekrana ne zamjenjuje ove provjere.
 
 VIII razred osnovne škole. 20 lekcija, 760 pitanja s objašnjenjima, 320 tekstova za slaganje i 320 dopunjavanja. Nastavni sadržaj preuzet bez preformulisanja iz commita 49ea98a99208a40d961975a70c04c54586d222a7.
 
 ## Pokretanje
 
-Preuzmite cijeli repozitorij (Code → Download ZIP) s grane development/v2.0, raspakujte i otvorite index.html. Sve datoteke moraju ostati u pripadajućim mapama. Nije potreban internet niti server. Relativne putanje rade na GitHub Pagesu; service worker kešira aplikaciju za offline rad nakon prvog uspješnog učitavanja i keširanja. Pri file:// otvaranju čuvanje napretka zavisi od preglednika; aplikacija upozorava ako pohrana nije dostupna. Za lokalni HTTP server: python -m http.server 8000.
+Preuzmite cijeli repozitorij (Code → Download ZIP) s grane development/v2.1, raspakujte i otvorite index.html. Sve datoteke moraju ostati u pripadajućim mapama. Nije potreban internet niti server. Relativne putanje rade na GitHub Pagesu; service worker kešira aplikaciju za offline rad nakon prvog uspješnog učitavanja i keširanja. Pri file:// otvaranju čuvanje napretka zavisi od preglednika; aplikacija upozorava ako pohrana nije dostupna. Za lokalni HTTP server: python -m http.server 8000.
 
 ## Novosti
 
@@ -49,7 +75,7 @@ Node.js 20+: `node --test tests/*.test.js`. Sintaksa: `node --check js/app.js` i
 | 5 | Nastavak posljednjeg zadatka | Implementirano: čuvaju se lekcija, ekran, pozicija i odgovori; testiran nastavak nakon ponovnog učitavanja. |
 | 6 | Ponavljanje pogrešnih odgovora | Implementirano: po lekciji i kroz sve lekcije; koristi posljednje provjerene netačne odgovore. |
 | 7 | Nasumična pitanja i odgovori | Implementirano: redoslijed se miješa, a bodovanje koristi izvorni indeks odgovora. Automatski test pokriva bodovanje. |
-| 8 | Automatski testovi | Implementirano: 11 Node testova za podatke, ID-eve, bodovanje i pohranu; 8 testova preglednika za tok učenja, prikaz, izvoz, neispravan uvoz i offline rad. Pokreću se i kroz GitHub Actions. |
+| 8 | Automatski testovi | Implementirano: 18 Node testova za podatke, ID-eve, bodovanje i pohranu; 10 testova preglednika za tok učenja, prikaz, izvoz, neispravan uvoz i offline rad. Pokreću se i kroz GitHub Actions. |
 | 9 | Bez ličnih podataka i nesigurnih računa | Nova aplikacija nema prijavu, lozinke ni slanje rezultata. Napredak je lokalni i može se obrisati. Naslijeđeni samostalni HTML zadržan je neizmijenjen; njegova stara prijava nije sigurnosna zaštita. |
 | 10 | Pages, mobilni uređaji, table i offline | Implementirani relativne putanje, prilagodljivi stilovi, povećani prikaz i service worker. Automatizirano provjereni offline rad i dugme Početna na 320, 390, 768 i 1280 px u oba prikaza. Fizički telefon, Safari i pametna tabla još zahtijevaju ručnu provjeru; razvojna verzija nije objavljena umjesto javnog kviza. |
 | 11 | Dokumentacija | README sadrži strukturu, pokretanje, ograničenja, testove i ovaj pregled. |
@@ -62,4 +88,4 @@ Zaglavlje sada prelama elemente u novi red kada nema dovoljno mjesta. Dugmad se 
 
 Sačuvano je 20 lekcija, 760 pitanja, 320 tekstova za slaganje i 320 dopunjavanja s 2–15 praznih mjesta. Usporedbom s `main` commitom `49ea98a99208a40d961975a70c04c54586d222a7` potvrđeno je da sadržaj nije preformulisan: uključeni su odgovori, objašnjenja, izvori, bilješke, tabele i prijedlozi riječi. Dodani regresijski test provjerava SHA-256 otisak cjelokupnog sadržaja; drugi čuva ID-eve iz verzije 2.0 (`0d56eb3`). Otiske mijenjati samo uz odobrenu izmjenu gradiva ili dokumentiranu migraciju ID-eva.
 
-Izmjene ostaju na `development/v2.0`. Nema spajanja s `main` prije pregleda i testiranja.
+Izmjene ostaju na `development/v2.1`. Nema spajanja s `main` prije pregleda i testiranja.

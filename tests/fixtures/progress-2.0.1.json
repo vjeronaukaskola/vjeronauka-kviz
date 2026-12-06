@@ -1,0 +1,1133 @@
+{
+  "version": 2,
+  "last": {
+    "lessonId": "lekcija-001",
+    "screen": "quiz"
+  },
+  "mastery": {
+    "lekcija-001-q014": true,
+    "lekcija-001-q001": false
+  },
+  "lessons": {
+    "lekcija-001": {
+      "kind": "random",
+      "order": [
+        "lekcija-001-q014",
+        "lekcija-001-q001",
+        "lekcija-001-q022",
+        "lekcija-001-q028",
+        "lekcija-001-q002",
+        "lekcija-001-q017",
+        "lekcija-001-q019",
+        "lekcija-001-q003",
+        "lekcija-001-q025",
+        "lekcija-001-q004",
+        "lekcija-001-q030",
+        "lekcija-001-q013",
+        "lekcija-001-q005",
+        "lekcija-001-q015",
+        "lekcija-001-q016",
+        "lekcija-001-q006",
+        "lekcija-001-q018",
+        "lekcija-001-q007",
+        "lekcija-001-q020",
+        "lekcija-001-q021",
+        "lekcija-001-q008",
+        "lekcija-001-q023",
+        "lekcija-001-q024",
+        "lekcija-001-q009",
+        "lekcija-001-q026",
+        "lekcija-001-q027",
+        "lekcija-001-q010",
+        "lekcija-001-q029",
+        "lekcija-001-q011",
+        "lekcija-001-q012"
+      ],
+      "optionOrders": [
+        [
+          2,
+          0,
+          3,
+          1
+        ],
+        [
+          2,
+          0,
+          3,
+          1
+        ],
+        [
+          2,
+          0,
+          3,
+          1
+        ],
+        [
+          2,
+          0,
+          3,
+          1
+        ],
+        [
+          2,
+          0,
+          3,
+          1
+        ],
+        [
+          2,
+          0,
+          3,
+          1
+        ],
+        [
+          2,
+          0,
+          3,
+          1
+        ],
+        [
+          2,
+          0,
+          3,
+          1
+        ],
+        [
+          2,
+          0,
+          3,
+          1
+        ],
+        [
+          2,
+          0,
+          3,
+          1
+        ],
+        [
+          2,
+          0,
+          3,
+          1
+        ],
+        [
+          2,
+          0,
+          3,
+          1
+        ],
+        [
+          2,
+          0,
+          3,
+          1
+        ],
+        [
+          2,
+          0,
+          3,
+          1
+        ],
+        [
+          2,
+          0,
+          3,
+          1
+        ],
+        [
+          2,
+          0,
+          3,
+          1
+        ],
+        [
+          2,
+          0,
+          3,
+          1
+        ],
+        [
+          2,
+          0,
+          3,
+          1
+        ],
+        [
+          2,
+          0,
+          3,
+          1
+        ],
+        [
+          2,
+          0,
+          3,
+          1
+        ],
+        [
+          2,
+          0,
+          3,
+          1
+        ],
+        [
+          2,
+          0,
+          3,
+          1
+        ],
+        [
+          2,
+          0,
+          3,
+          1
+        ],
+        [
+          2,
+          0,
+          3,
+          1
+        ],
+        [
+          2,
+          0,
+          3,
+          1
+        ],
+        [
+          2,
+          0,
+          3,
+          1
+        ],
+        [
+          2,
+          0,
+          3,
+          1
+        ],
+        [
+          2,
+          0,
+          3,
+          1
+        ],
+        [
+          2,
+          0,
+          3,
+          1
+        ],
+        [
+          2,
+          0,
+          3,
+          1
+        ]
+      ],
+      "answers": [
+        1,
+        1,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null
+      ],
+      "checked": [
+        true,
+        true,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false
+      ],
+      "position": 2,
+      "submitted": false,
+      "exercisePosition": 0,
+      "exerciseStates": [
+        {
+          "bank": [
+            3,
+            4,
+            5,
+            6,
+            7,
+            8,
+            9,
+            10,
+            11,
+            12,
+            13,
+            14,
+            15,
+            16,
+            17,
+            18,
+            19,
+            20,
+            21,
+            22,
+            23,
+            24,
+            25,
+            26,
+            27,
+            28,
+            29,
+            30,
+            31,
+            32,
+            33,
+            34,
+            35,
+            36,
+            37
+          ],
+          "chosen": [
+            0,
+            1,
+            2
+          ],
+          "selected": 1,
+          "solved": false,
+          "revealed": false,
+          "checked": false,
+          "bad": false,
+          "feedback": ""
+        },
+        {
+          "bank": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7,
+            8,
+            9,
+            10,
+            11,
+            12,
+            13,
+            14,
+            15
+          ],
+          "chosen": [],
+          "selected": null,
+          "solved": false,
+          "revealed": false,
+          "checked": false,
+          "bad": false,
+          "feedback": ""
+        },
+        {
+          "bank": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7,
+            8,
+            9,
+            10,
+            11,
+            12,
+            13,
+            14
+          ],
+          "chosen": [],
+          "selected": null,
+          "solved": false,
+          "revealed": false,
+          "checked": false,
+          "bad": false,
+          "feedback": ""
+        },
+        {
+          "bank": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7,
+            8,
+            9,
+            10,
+            11,
+            12,
+            13,
+            14,
+            15,
+            16,
+            17,
+            18,
+            19,
+            20,
+            21,
+            22
+          ],
+          "chosen": [],
+          "selected": null,
+          "solved": false,
+          "revealed": false,
+          "checked": false,
+          "bad": false,
+          "feedback": ""
+        },
+        {
+          "bank": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7,
+            8,
+            9,
+            10,
+            11,
+            12,
+            13,
+            14,
+            15,
+            16,
+            17
+          ],
+          "chosen": [],
+          "selected": null,
+          "solved": false,
+          "revealed": false,
+          "checked": false,
+          "bad": false,
+          "feedback": ""
+        }
+      ],
+      "clozePosition": 0,
+      "clozeStates": [
+        {
+          "choices": [
+            "urade",
+            "govore",
+            "Zatekli",
+            "pretke",
+            "naredio",
+            "zapovijeda",
+            "ružna",
+            "Allahu",
+            "govorite",
+            "znate",
+            "Allah",
+            "djela",
+            "djelo"
+          ],
+          "order": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7,
+            8,
+            9,
+            10,
+            11,
+            12
+          ],
+          "answers": [
+            "urade",
+            "",
+            "",
+            "",
+            "",
+            "",
+            "",
+            "",
+            "",
+            ""
+          ],
+          "chosen": [
+            0,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null
+          ],
+          "results": [
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null
+          ],
+          "selected": 1,
+          "solved": false,
+          "revealed": false,
+          "bad": false,
+          "feedback": ""
+        },
+        null,
+        null,
+        null,
+        null
+      ],
+      "exerciseIds": [
+        "lekcija-001-s001",
+        "lekcija-001-s002",
+        "lekcija-001-s003",
+        "lekcija-001-s004",
+        "lekcija-001-s005"
+      ],
+      "clozeIds": [
+        "lekcija-001-d001",
+        "lekcija-001-d002",
+        "lekcija-001-d003",
+        "lekcija-001-d004",
+        "lekcija-001-d005"
+      ]
+    },
+    "lekcija-002": {
+      "kind": "standard",
+      "order": [
+        "lekcija-002-q001",
+        "lekcija-002-q002",
+        "lekcija-002-q003",
+        "lekcija-002-q004",
+        "lekcija-002-q005",
+        "lekcija-002-q006",
+        "lekcija-002-q007",
+        "lekcija-002-q008",
+        "lekcija-002-q009",
+        "lekcija-002-q010",
+        "lekcija-002-q011",
+        "lekcija-002-q012",
+        "lekcija-002-q013",
+        "lekcija-002-q014",
+        "lekcija-002-q015",
+        "lekcija-002-q016",
+        "lekcija-002-q017",
+        "lekcija-002-q018",
+        "lekcija-002-q019",
+        "lekcija-002-q020",
+        "lekcija-002-q021",
+        "lekcija-002-q022",
+        "lekcija-002-q023",
+        "lekcija-002-q024",
+        "lekcija-002-q025",
+        "lekcija-002-q026",
+        "lekcija-002-q027",
+        "lekcija-002-q028",
+        "lekcija-002-q029",
+        "lekcija-002-q030"
+      ],
+      "optionOrders": [
+        [
+          0,
+          1,
+          2,
+          3
+        ],
+        [
+          0,
+          1,
+          2,
+          3
+        ],
+        [
+          0,
+          1,
+          2,
+          3
+        ],
+        [
+          0,
+          1,
+          2,
+          3
+        ],
+        [
+          0,
+          1,
+          2,
+          3
+        ],
+        [
+          0,
+          1,
+          2,
+          3
+        ],
+        [
+          0,
+          1,
+          2,
+          3
+        ],
+        [
+          0,
+          1,
+          2,
+          3
+        ],
+        [
+          0,
+          1,
+          2,
+          3
+        ],
+        [
+          0,
+          1,
+          2,
+          3
+        ],
+        [
+          0,
+          1,
+          2,
+          3
+        ],
+        [
+          0,
+          1,
+          2,
+          3
+        ],
+        [
+          0,
+          1,
+          2,
+          3
+        ],
+        [
+          0,
+          1,
+          2,
+          3
+        ],
+        [
+          0,
+          1,
+          2,
+          3
+        ],
+        [
+          0,
+          1,
+          2,
+          3
+        ],
+        [
+          0,
+          1,
+          2,
+          3
+        ],
+        [
+          0,
+          1,
+          2,
+          3
+        ],
+        [
+          0,
+          1,
+          2,
+          3
+        ],
+        [
+          0,
+          1,
+          2,
+          3
+        ],
+        [
+          0,
+          1,
+          2,
+          3
+        ],
+        [
+          0,
+          1,
+          2,
+          3
+        ],
+        [
+          0,
+          1,
+          2,
+          3
+        ],
+        [
+          0,
+          1,
+          2,
+          3
+        ],
+        [
+          0,
+          1,
+          2,
+          3
+        ],
+        [
+          0,
+          1,
+          2,
+          3
+        ],
+        [
+          0,
+          1,
+          2,
+          3
+        ],
+        [
+          0,
+          1,
+          2,
+          3
+        ],
+        [
+          0,
+          1,
+          2,
+          3
+        ],
+        [
+          0,
+          1,
+          2,
+          3
+        ]
+      ],
+      "answers": [
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null
+      ],
+      "checked": [
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false
+      ],
+      "position": 0,
+      "submitted": false,
+      "exercisePosition": 0,
+      "exerciseStates": [
+        {
+          "bank": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7,
+            8,
+            9,
+            10,
+            11,
+            12,
+            13,
+            14,
+            15,
+            16,
+            17,
+            18,
+            19,
+            20,
+            21,
+            22,
+            23
+          ],
+          "chosen": [],
+          "selected": null,
+          "solved": false,
+          "revealed": false,
+          "checked": false,
+          "bad": false,
+          "feedback": ""
+        },
+        {
+          "bank": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7,
+            8
+          ],
+          "chosen": [],
+          "selected": null,
+          "solved": false,
+          "revealed": false,
+          "checked": false,
+          "bad": false,
+          "feedback": ""
+        },
+        {
+          "bank": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5,
+            6
+          ],
+          "chosen": [],
+          "selected": null,
+          "solved": false,
+          "revealed": false,
+          "checked": false,
+          "bad": false,
+          "feedback": ""
+        },
+        {
+          "bank": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7,
+            8,
+            9,
+            10,
+            11,
+            12,
+            13,
+            14,
+            15,
+            16,
+            17,
+            18,
+            19,
+            20,
+            21,
+            22,
+            23,
+            24,
+            25,
+            26
+          ],
+          "chosen": [],
+          "selected": null,
+          "solved": false,
+          "revealed": false,
+          "checked": false,
+          "bad": false,
+          "feedback": ""
+        },
+        {
+          "bank": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7,
+            8,
+            9,
+            10,
+            11,
+            12,
+            13,
+            14,
+            15
+          ],
+          "chosen": [],
+          "selected": null,
+          "solved": false,
+          "revealed": false,
+          "checked": false,
+          "bad": false,
+          "feedback": ""
+        },
+        {
+          "bank": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7,
+            8,
+            9,
+            10,
+            11,
+            12,
+            13,
+            14,
+            15,
+            16,
+            17
+          ],
+          "chosen": [],
+          "selected": null,
+          "solved": false,
+          "revealed": false,
+          "checked": false,
+          "bad": false,
+          "feedback": ""
+        },
+        {
+          "bank": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7,
+            8,
+            9,
+            10,
+            11,
+            12,
+            13,
+            14,
+            15,
+            16,
+            17,
+            18,
+            19,
+            20,
+            21,
+            22,
+            23,
+            24,
+            25,
+            26,
+            27,
+            28,
+            29,
+            30,
+            31,
+            32,
+            33,
+            34,
+            35,
+            36,
+            37,
+            38,
+            39,
+            40,
+            41,
+            42,
+            43,
+            44,
+            45,
+            46,
+            47,
+            48,
+            49,
+            50,
+            51,
+            52,
+            53,
+            54,
+            55,
+            56,
+            57,
+            58,
+            59,
+            60
+          ],
+          "chosen": [],
+          "selected": null,
+          "solved": false,
+          "revealed": false,
+          "checked": false,
+          "bad": false,
+          "feedback": ""
+        }
+      ],
+      "clozePosition": 0,
+      "clozeStates": [
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null
+      ],
+      "exerciseIds": [
+        "lekcija-002-s001",
+        "lekcija-002-s002",
+        "lekcija-002-s003",
+        "lekcija-002-s004",
+        "lekcija-002-s005",
+        "lekcija-002-s006",
+        "lekcija-002-s007"
+      ],
+      "clozeIds": [
+        "lekcija-002-d001",
+        "lekcija-002-d002",
+        "lekcija-002-d003",
+        "lekcija-002-d004",
+        "lekcija-002-d005",
+        "lekcija-002-d006",
+        "lekcija-002-d007"
+      ]
+    }
+  },
+  "revision": "fixture-2.0.1",
+  "extra": {
+    "solved": {},
+    "history": [
+      {
+        "id": "fixture-completed",
+        "lessonId": "lekcija-001",
+        "kind": "standard",
+        "total": 30,
+        "checked": 30,
+        "correct": 27,
+        "date": "2026-12-06T12:00:00.000Z"
+      }
+    ],
+    "attempts": {
+      "lekcija-001": "fixture-attempt-lekcija-001",
+      "lekcija-002": "fixture-attempt-lekcija-002"
+    },
+    "review": null,
+    "board": true
+  }
+}

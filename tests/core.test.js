@@ -5,6 +5,7 @@ const vm=require('node:vm');
 const path=require('node:path');
 const {createHash}=require('node:crypto');
 const VQ=require('../js/core.js');
+const P=require('../js/progress.js');
 const raw=vm.runInNewContext(['init.js',...Array.from({length:20},(_,i)=>'lesson-'+String(i+1).padStart(2,'0')+'.js'),'lessons.js'].map(p=>fs.readFileSync(path.join(__dirname,'../data',p),'utf8')).join('\n')+'\n;({lessons,clozeSpecs,clozeExtras})');
 const {lessons,clozeSpecs,clozeExtras}=JSON.parse(JSON.stringify(raw));
 function fresh(l){return {...VQ.createAttempt(l),exercisePosition:0,exerciseStates:l.exercises.map(e=>({bank:e.parts.map((_,i)=>i),chosen:[],selected:null,solved:false,revealed:false,checked:false,bad:false,feedback:""})),clozePosition:0,clozeStates:l.exercises.map(()=>null)}}
@@ -35,3 +36,33 @@ test('Ponavljanje samo pogrešnih',()=>{const s=VQ.createAttempt(l),m={};s.answe
 test('Pohrana i nastavak',()=>{const states=lessons.map(fresh),m={};Object.assign(states[0],VQ.createAttempt(l,'random',null,()=>0.3));states[0].position=3;states[0].answers[3]=2;states[0].exerciseStates[0].bank.shift();states[0].exerciseStates[0].chosen.push(0);let value;const storage={setItem(k,v){value=v},getItem(){return value}};assert.ok(VQ.safeWrite(storage,'x',VQ.snapshot(lessons,states,m,{lessonId:l.id,screen:'practice'})));const restored=VQ.restore(lessons,VQ.safeRead(storage,'x'),fresh,clozeSpecs,clozeExtras);assert.deepEqual(restored.states[0],states[0]);assert.equal(restored.last.screen,'practice')});
 test('Neispravna i blokirana pohrana',()=>{assert.equal(VQ.safeRead({getItem(){return '{'}},'x'),null);assert.equal(VQ.safeWrite({setItem(){throw Error('blocked')}},'x',{}),false);const restored=VQ.restore(lessons,{version:2,lessons:{[l.id]:{order:['invalid']}}},fresh,clozeSpecs,clozeExtras);assert.equal(restored.states[0].order.length,l.questions.length)});
 test('Statistika samo provjerenih odgovora',()=>{const states=lessons.map(fresh),m={};states[0].answers[0]=l.questions[0].correct;assert.equal(VQ.summarize(lessons,states,m).checked,0);states[0].checked[0]=true;VQ.record(l,states[0],m,0);assert.equal(VQ.summarize(lessons,states,m).correct,1)});
+
+test('Djelimičan nasumični kviz ne boduje prazne ni neprovjerene odgovore kao greške',()=>{
+  const s=VQ.createAttempt(l,'random',null,()=>.37),qs=VQ.questionsFor(l,s);
+  s.answers[0]=qs[0].correct;s.checked[0]=true;
+  s.answers[1]=(qs[1].correct+1)%4;s.checked[1]=true;
+  s.answers[2]=(qs[2].correct+1)%4;
+  assert.deepEqual(VQ.score(l,s),{total:30,checked:2,correct:1,wrong:1});
+  const states=lessons.map(fresh),m={};states[0]=Object.assign(states[0],s);
+  s.checked.forEach((checked,i)=>{if(checked)VQ.record(l,s,m,i)});
+  assert.deepEqual(VQ.wrongIds(l,m),[qs[1].id]);
+  const totals=VQ.summarize(lessons,states,m);
+  assert.equal(totals.total-totals.checked,758);
+  assert.equal(totals.wrong,1);
+});
+
+test('Napredak 2.0.1 zadržava nasumični pokušaj, vježbe, historiju i najbolje rezultate',()=>{
+  const saved=JSON.parse(fs.readFileSync(path.join(__dirname,'fixtures/progress-2.0.1.json'),'utf8'));
+  const r=VQ.restore(lessons,saved,fresh,clozeSpecs,clozeExtras),s=r.states[0],old=saved.lessons[l.id];
+  for(const key of ['order','optionOrders','answers','checked','position','exerciseStates','clozeStates'])assert.deepEqual(s[key],old[key]);
+  assert.deepEqual({...r.mastery},saved.mastery);
+  assert.deepEqual(r.last,saved.last);
+  assert.deepEqual(VQ.score(l,s),{total:30,checked:2,correct:1,wrong:1});
+  const extra=P.metadata(lessons,saved,r.states);
+  assert.deepEqual(extra.history,saved.extra.history);
+  assert.equal(extra.attempts[l.id],saved.extra.attempts[l.id]);
+  assert.equal(extra.board,true);
+  assert.equal(P.best(extra.history,l.id,l.questions.length),.9);
+  const again=VQ.restore(lessons,JSON.parse(JSON.stringify({...VQ.snapshot(lessons,r.states,r.mastery,r.last),extra})),fresh,clozeSpecs,clozeExtras);
+  assert.deepEqual(again.states,r.states);
+});
