@@ -1,4 +1,4 @@
-const CACHE='vjeronauka-v2-0-1-dev-1';
+const CACHE='vjeronauka-v2-0-1-dev-2';
 const FILES=["./","./index.html","./css/styles.css","./data/init.js","./data/lesson-01.js","./data/lesson-02.js","./data/lesson-03.js","./data/lesson-04.js","./data/lesson-05.js","./data/lesson-06.js","./data/lesson-07.js","./data/lesson-08.js","./data/lesson-09.js","./data/lesson-10.js","./data/lesson-11.js","./data/lesson-12.js","./data/lesson-13.js","./data/lesson-14.js","./data/lesson-15.js","./data/lesson-16.js","./data/lesson-17.js","./data/lesson-18.js","./data/lesson-19.js","./data/lesson-20.js","./data/lessons.js","./js/core.js","./js/progress.js","./js/app.js"];
 self.addEventListener('install',e=>e.waitUntil(caches.open(CACHE).then(c=>c.addAll(FILES))));
 self.addEventListener('message',e=>{if(e.data==='ACTIVATE')self.skipWaiting()});
