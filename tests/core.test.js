@@ -36,7 +36,7 @@ test('Posljedice griješenja: 50 pitanja, potpuna tabela, dova, hadisi i pojmovn
   assert.ok(n.exercises[full].parts.includes('Te'));
   assert.ok(n.exercises[full].parts.includes('Tebi'));
 });
-test('Svi nastavni podaci i ID-evi',()=>assert.deepEqual(VQ.validateData(lessons,clozeSpecs,clozeExtras),{lessons:24,questions:920,exercises:396,cloze:396,ids:1736}));
+test('Svi nastavni podaci i ID-evi',()=>assert.deepEqual(VQ.validateData(lessons,clozeSpecs,clozeExtras),{lessons:25,questions:960,exercises:402,cloze:402,ids:1789}));
 
 // Otisak izvornog sadržaja: main 49ea98a99208a40d961975a70c04c54586d222a7.
 // Mijenjati samo nakon odobrene izmjene gradiva, nikada radi utišavanja testa.
@@ -112,4 +112,13 @@ test('Odjeća, moral i osjećanja: tabele i sve rubrike',()=>{
  assert.equal(n.exercises.filter(e=>e.kind==='Navod iz Dekaloga').length,10);
  for(const word of ['Tebi','Ti','Te'])assert.ok(n.exercises[3].parts.includes(word));
  assert.equal(clozeSpecs[23][17].length,15);
+});
+
+test('Medinska zajednica: obje tabele i cetiri hadisa',()=>{
+ const n=lessons[24];assert.equal(n.id,'razvoj-zajednice-muslimana');assert.equal(n.questions.length,40);
+ assert.equal(n.questions.filter(q=>q.afterIntro).length,33);assert.deepEqual(n.tables.map(t=>t.rows.length),[10,15]);
+ assert.equal(n.exercises.length,6);assert.equal(n.exercises.filter(e=>e.kind==='Hadis').length,4);
+ for(const term of ['muhadžiri','ensarije','nasihat'])assert.ok(n.questions.some(q=>q.q.toLowerCase().includes(term)));
+ for(const row of n.tables[1].rows)assert.ok(n.questions.some(q=>[q.q,...q.opts].join(' ').toLowerCase().includes(row[0])));
+ assert.ok(n.tables[0].rows[5][1].includes('nisu usaglašeni'));
 });

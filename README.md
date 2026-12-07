@@ -14,7 +14,7 @@ Razvojna grana je `development/v2.1`, izvedena iz objavljenog `main` commita `fa
 - Najbolji puni rezultat sada zahtijeva i puni broj pitanja lekcije; uvezeni rezultat manjeg podskupa ne može podići najbolji puni rezultat.
 - Pregled prikazuje broj tačnih odgovora, a svaka lekcija tačne, netačne i još neprovjerene odgovore. Rezultat pokušaja izričito navodi neodgovorena pitanja; ona se ne računaju kao pogrešna.
 - Format napretka ostaje `version: 2`, ključ `vjeronauka-kviz-v2`. Fixture `tests/fixtures/progress-2.0.1.json` napravljen je prije izmjena logike iz verzije 2.0.1; testira očuvanost redoslijeda, odgovora, slaganja, dopunjavanja, historije i najboljeg rezultata.
-- GitHub Actions provjerava `main` i sve `development/**` grane. Offline keš je `vjeronauka-v2-1-lesson24-3`.
+- GitHub Actions provjerava `main` i sve `development/**` grane. Offline keš je `vjeronauka-v2-1-lesson25-1`.
 - Nastavni sadržaji, trajni identifikatori i stari samostalni HTML nisu mijenjani.
 
 ## Plan razvoja po fazama
@@ -117,3 +117,11 @@ Generator: `python scripts/build_lesson23.py`. Ukupno: 23 lekcije, 880 pitanja, 
 40 pitanja (32 sa stranica 91–92, uključujući 19 iz rubrike Saznajmo o drugima), po 18 vježbi slaganja i dopunjavanja. Uključeni su El-A’raf 26, oba hadisa, dova za novu odjeću, deset izdvojenih zapovijedi Dekaloga i njihova zbirna vježba, dva navoda o Talmudu i tekst o Tori. Vjerski izvori su jasno razlikovani. Nema zasebnog pojmovnika; pojmovi iz teksta izričito su ispitani. Obje tabele su sačuvane: sedam iskaza samoprocjene sa skalom i pet praznih redova za poređenje triju religija. Lični odgovori nisu predstavljeni kao činjenice za bodovanje.
 
 Izvor: vizuelno pregledane štampane stranice 90–92 (PDF indeksi 85–87). Generator: `python scripts/build_lesson24.py`. Ukupno 24 lekcije, 920 pitanja, 396 slaganja, 396 dopunjavanja i 1736 trajnih identifikatora. Svih 23 ranijih datoteka nastavnih podataka i format napretka ostaju nepromijenjeni. Dodani testovi pokrivenosti rubrika, tabela, dopune, mobilnog prikaza i offline nastavka.
+
+## Lekcija 25: Razvoj zajednice muslimana — Medinska zajednica (93–96)
+
+40 pitanja (33 nakon uvodne cjeline Medinska zajednica), po 6 slaganja i dopunjavanja za četiri hadisa i dva dijela hadisa o organizmu. Obje tabele su sačuvane: deset događaja i svih 15 postupaka koji grade ili ruše zajednicu. Pojmovi džemat, muhadžiri, ensarije, Medinska povelja i nasihat izričito su ispitani. Nema zasebnog pojmovnika, rubrike o drugim religijama, ajeta ni dove.
+
+Izvor: vizuelno pregledane štampane stranice 93–96 (PDF indeksi 88–91). Neusaglašeni rasponi za Osmanlije, naziv osvajanja Beča nasuprot neuspjelom pokušaju u tekstu, izostavljene godine te sažimanje kraja hilafeta i republike izričito su označeni; sporni podaci nisu korišteni za jednoznačno bodovanje. Nisu dopisivane historijske godine kojih nema u tekstu.
+
+Generator: `python scripts/build_lesson25.py`. Ukupno 25 lekcija, 960 pitanja, 402 slaganja, 402 dopunjavanja i 1789 ID-eva. Svih 24 prethodne datoteke podataka ostaju identične. Dodani testovi tabela, pokrivenosti pojmova i osobina, bodovanja, mobilnog prikaza i offline nastavka.
