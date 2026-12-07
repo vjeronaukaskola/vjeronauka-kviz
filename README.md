@@ -14,7 +14,7 @@ Razvojna grana je `development/v2.1`, izvedena iz objavljenog `main` commita `fa
 - Najbolji puni rezultat sada zahtijeva i puni broj pitanja lekcije; uvezeni rezultat manjeg podskupa ne može podići najbolji puni rezultat.
 - Pregled prikazuje broj tačnih odgovora, a svaka lekcija tačne, netačne i još neprovjerene odgovore. Rezultat pokušaja izričito navodi neodgovorena pitanja; ona se ne računaju kao pogrešna.
 - Format napretka ostaje `version: 2`, ključ `vjeronauka-kviz-v2`. Fixture `tests/fixtures/progress-2.0.1.json` napravljen je prije izmjena logike iz verzije 2.0.1; testira očuvanost redoslijeda, odgovora, slaganja, dopunjavanja, historije i najboljeg rezultata.
-- GitHub Actions provjerava `main` i sve `development/**` grane. Offline keš je `vjeronauka-v2-1-lesson22-1`.
+- GitHub Actions provjerava `main` i sve `development/**` grane. Offline keš je `vjeronauka-v2-1-lesson23-1`.
 - Nastavni sadržaji, trajni identifikatori i stari samostalni HTML nisu mijenjani.
 
 ## Plan razvoja po fazama
@@ -105,3 +105,9 @@ Generator nove lekcije: `python scripts/build_lesson21.py`. On mijenja samo `dat
 ## Moralnost u životu · str. 85–87
 
 Lekcija 22 ima 40 pitanja, od kojih 34 obrađuju gradivo poslije uvodne priče, te 16 tekstova za slaganje i isto toliko dopunjavanja. Obuhvaćeni su pojmovi moral, ahlak, sira i serbez, tabela samoprocjene, El-Ahzab 21, svi navedeni hadiski savjeti, riječi Aiše, r.a., četiri kratka hadisa i dova. Ova lekcija nema rubriku o drugim religijama. Tabela je preuređena u redove radi čitljivosti na telefonu; ne prikuplja lične odgovore. Zamjenica Ti u dovi piše se velikim slovom. Generator: `python scripts/build_lesson22.py`. Prethodne lekcije i napredak ostaju nepromijenjeni.
+
+## Lekcija 23: Kako biti moralan (88–89)
+
+Dodano 30 pitanja, od kojih 22 iz završnog dijela, te po 9 vježbi slaganja i dopunjavanja. Uključeni su Poslanikove najave, odvojeno označene riječi domaćina i Abdullaha, Et-Tevbe 71 (cijeli ajet i dva dijela), dova i hadis Vjera je savjet. Rubrike razgovora, primjene i zadaće su obuhvaćene; nema zasebnog pojmovnika ni rubrike o drugim religijama. Allahova svojstva Silan i Mudar pišu se velikim slovom. Izvor: vizuelno pregledane štampane stranice 88–89, PDF indeksi 83–84.
+
+Generator: `python scripts/build_lesson23.py`. Ukupno: 23 lekcije, 880 pitanja, 378 slaganja i 378 dopunjavanja, 1659 trajnih identifikatora. Prethodne 22 datoteke nastavnih podataka nisu izmijenjene; format lokalnog napretka ostaje isti. Offline keš uključuje novu datoteku. Dodani su sadržajni i browser testovi za novu lekciju, bodovanje, dopunu i offline nastavak.

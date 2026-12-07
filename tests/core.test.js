@@ -36,7 +36,7 @@ test('Posljedice griješenja: 50 pitanja, potpuna tabela, dova, hadisi i pojmovn
   assert.ok(n.exercises[full].parts.includes('Te'));
   assert.ok(n.exercises[full].parts.includes('Tebi'));
 });
-test('Svi nastavni podaci i ID-evi',()=>assert.deepEqual(VQ.validateData(lessons,clozeSpecs,clozeExtras),{lessons:22,questions:850,exercises:369,cloze:369,ids:1610}));
+test('Svi nastavni podaci i ID-evi',()=>assert.deepEqual(VQ.validateData(lessons,clozeSpecs,clozeExtras),{lessons:23,questions:880,exercises:378,cloze:378,ids:1659}));
 
 // Otisak izvornog sadržaja: main 49ea98a99208a40d961975a70c04c54586d222a7.
 // Mijenjati samo nakon odobrene izmjene gradiva, nikada radi utišavanja testa.
@@ -73,7 +73,7 @@ test('Djelimičan nasumični kviz ne boduje prazne ni neprovjerene odgovore kao 
   s.checked.forEach((checked,i)=>{if(checked)VQ.record(l,s,m,i)});
   assert.deepEqual(VQ.wrongIds(l,m),[qs[1].id]);
   const totals=VQ.summarize(lessons,states,m);
-  assert.equal(totals.total-totals.checked,848);
+  assert.equal(totals.total-totals.checked,lessons.reduce((sum,item)=>sum+item.questions.length,0)-2);
   assert.equal(totals.wrong,1);
 });
 
@@ -94,3 +94,12 @@ test('Napredak 2.0.1 zadržava nasumični pokušaj, vježbe, historiju i najbolj
   const again=VQ.restore(lessons,JSON.parse(JSON.stringify({...VQ.snapshot(lessons,r.states,r.mastery,r.last),extra})),fresh,clozeSpecs,clozeExtras);
   assert.deepEqual(again.states,r.states);
 });
+
+ test('Kako biti moralan: izvori, 30 pitanja i 9 tekstova',()=>{
+ const n=lessons[22];assert.equal(n.id,'kako-biti-moralan');assert.equal(n.questions.length,30);
+ assert.equal(n.questions.filter(q=>q.afterIntro).length,22);assert.equal(n.exercises.length,9);
+ assert.equal(clozeSpecs[22][4].length,15);assert.equal(clozeSpecs[22][8].length,2);
+ assert.ok(n.exercises[7].parts.includes('Te'));
+ for(const w of ['uputu,','bogobojaznost,','čednost','neovisnost'])assert.ok(n.exercises[7].parts.includes(w));
+ assert.ok(n.questions.some(q=>q.section==='Et-Tevbe, 71'));
+ });
