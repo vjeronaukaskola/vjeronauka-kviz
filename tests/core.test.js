@@ -11,6 +11,17 @@ const {lessons,clozeSpecs,clozeExtras}=JSON.parse(JSON.stringify(raw));
 function fresh(l){return {...VQ.createAttempt(l),exercisePosition:0,exerciseStates:l.exercises.map(e=>({bank:e.parts.map((_,i)=>i),chosen:[],selected:null,solved:false,revealed:false,checked:false,bad:false,feedback:""})),clozePosition:0,clozeStates:l.exercises.map(()=>null)}}
 const l=lessons[0];
 
+test('Moralnost u životu: četiri nova pojma, 40 pitanja i 16 tekstova',()=>{
+  const n=lessons[21];assert.equal(n.id,'moralnost-u-zivotu');assert.equal(n.questions.length,40);
+  assert.equal(n.questions.filter(q=>q.afterIntro).length,34);assert.equal(n.exercises.length,16);
+  for(const term of ['moral','ahlak','sira','serbez'])assert.ok(n.questions.some(q=>q.section==='Nauči nove pojmove'&&q.q.toLowerCase().includes(term)));
+  assert.equal(n.tables[0].rows.length,4);
+  const dova=n.exercises.at(-1);assert.equal(dova.kind,'Dova iz hadisa');
+  assert.equal(dova.parts.filter(w=>w==='Ti').length,2);
+  assert.ok(dova.parts.includes('beskorisnog'));assert.ok(dova.parts.includes('nepokornog'));
+  assert.ok(dova.parts.includes('nezasite'));assert.ok(dova.parts.includes('dove'));
+});
+
 test('Posljedice griješenja: 50 pitanja, potpuna tabela, dova, hadisi i pojmovnik',()=>{
   const n=lessons[20];assert.equal(n.id,'posljedice-grijesenja');assert.equal(n.questions.length,50);
   assert.equal(n.exercises.length,33);assert.equal(n.questions.filter(q=>q.afterIntro).length,46);
@@ -25,7 +36,7 @@ test('Posljedice griješenja: 50 pitanja, potpuna tabela, dova, hadisi i pojmovn
   assert.ok(n.exercises[full].parts.includes('Te'));
   assert.ok(n.exercises[full].parts.includes('Tebi'));
 });
-test('Svi nastavni podaci i ID-evi',()=>assert.deepEqual(VQ.validateData(lessons,clozeSpecs,clozeExtras),{lessons:21,questions:810,exercises:353,cloze:353,ids:1537}));
+test('Svi nastavni podaci i ID-evi',()=>assert.deepEqual(VQ.validateData(lessons,clozeSpecs,clozeExtras),{lessons:22,questions:850,exercises:369,cloze:369,ids:1610}));
 
 // Otisak izvornog sadržaja: main 49ea98a99208a40d961975a70c04c54586d222a7.
 // Mijenjati samo nakon odobrene izmjene gradiva, nikada radi utišavanja testa.
@@ -62,7 +73,7 @@ test('Djelimičan nasumični kviz ne boduje prazne ni neprovjerene odgovore kao 
   s.checked.forEach((checked,i)=>{if(checked)VQ.record(l,s,m,i)});
   assert.deepEqual(VQ.wrongIds(l,m),[qs[1].id]);
   const totals=VQ.summarize(lessons,states,m);
-  assert.equal(totals.total-totals.checked,808);
+  assert.equal(totals.total-totals.checked,848);
   assert.equal(totals.wrong,1);
 });
 
