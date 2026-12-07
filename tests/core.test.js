@@ -36,7 +36,7 @@ test('Posljedice griješenja: 50 pitanja, potpuna tabela, dova, hadisi i pojmovn
   assert.ok(n.exercises[full].parts.includes('Te'));
   assert.ok(n.exercises[full].parts.includes('Tebi'));
 });
-test('Svi nastavni podaci i ID-evi',()=>assert.deepEqual(VQ.validateData(lessons,clozeSpecs,clozeExtras),{lessons:23,questions:880,exercises:378,cloze:378,ids:1659}));
+test('Svi nastavni podaci i ID-evi',()=>assert.deepEqual(VQ.validateData(lessons,clozeSpecs,clozeExtras),{lessons:24,questions:920,exercises:396,cloze:396,ids:1736}));
 
 // Otisak izvornog sadržaja: main 49ea98a99208a40d961975a70c04c54586d222a7.
 // Mijenjati samo nakon odobrene izmjene gradiva, nikada radi utišavanja testa.
@@ -103,3 +103,13 @@ test('Napredak 2.0.1 zadržava nasumični pokušaj, vježbe, historiju i najbolj
  for(const w of ['uputu,','bogobojaznost,','čednost','neovisnost'])assert.ok(n.exercises[7].parts.includes(w));
  assert.ok(n.questions.some(q=>q.section==='Et-Tevbe, 71'));
  });
+
+test('Odjeća, moral i osjećanja: tabele i sve rubrike',()=>{
+ const n=lessons[23];assert.equal(n.id,'odjeca-moral-i-osjecanja');assert.equal(n.questions.length,40);
+ assert.equal(n.questions.filter(q=>q.afterIntro).length,32);
+ assert.equal(n.questions.filter(q=>q.section.startsWith('Saznajmo o drugima')).length,19);
+ assert.deepEqual(n.tables.map(t=>t.rows.length),[7,5]);assert.equal(n.exercises.length,18);
+ assert.equal(n.exercises.filter(e=>e.kind==='Navod iz Dekaloga').length,10);
+ for(const word of ['Tebi','Ti','Te'])assert.ok(n.exercises[3].parts.includes(word));
+ assert.equal(clozeSpecs[23][17].length,15);
+});
