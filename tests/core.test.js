@@ -36,7 +36,7 @@ test('Posljedice griješenja: 50 pitanja, potpuna tabela, dova, hadisi i pojmovn
   assert.ok(n.exercises[full].parts.includes('Te'));
   assert.ok(n.exercises[full].parts.includes('Tebi'));
 });
-test('Svi nastavni podaci i ID-evi',()=>assert.deepEqual(VQ.validateData(lessons,clozeSpecs,clozeExtras),{lessons:25,questions:960,exercises:402,cloze:402,ids:1789}));
+test('Svi nastavni podaci i ID-evi',()=>assert.deepEqual(VQ.validateData(lessons,clozeSpecs,clozeExtras),{lessons:28,questions:1060,exercises:425,cloze:425,ids:1938}));
 
 // Otisak izvornog sadržaja: main 49ea98a99208a40d961975a70c04c54586d222a7.
 // Mijenjati samo nakon odobrene izmjene gradiva, nikada radi utišavanja testa.
@@ -121,4 +121,25 @@ test('Medinska zajednica: obje tabele i cetiri hadisa',()=>{
  for(const term of ['muhadžiri','ensarije','nasihat'])assert.ok(n.questions.some(q=>q.q.toLowerCase().includes(term)));
  for(const row of n.tables[1].rows)assert.ok(n.questions.some(q=>[q.q,...q.opts].join(' ').toLowerCase().includes(row[0])));
  assert.ok(n.tables[0].rows[5][1].includes('nisu usaglašeni'));
+});
+
+
+test('Prvih 25 lekcija ostaje identično prije dodavanja str. 97–106',()=>{
+ const hashes=require('./fixtures/lessons01-25-hashes.json');
+ for(const [file,hash] of Object.entries(hashes)) assert.equal(createHash('sha256').update(fs.readFileSync(path.join(__dirname,'../data',file),'utf8').replace(/\r\n/g,'\n')).digest('hex'),hash,file);
+});
+test('Lekcije 26–28: svi novi pojmovi, tekstovi i tabela',()=>{
+ const [a,b,c]=lessons.slice(25);
+ assert.deepEqual([a.questions.length,b.questions.length,c.questions.length],[20,40,40]);
+ assert.deepEqual([a.exercises.length,b.exercises.length,c.exercises.length],[5,10,8]);
+ for(const term of ['gaflet','bajrak','tufan','sfera','harf']) assert.ok(a.questions.some(q=>q.section==='Nauči nove pojmove'&&q.q.toLowerCase().includes(term)));
+ for(const term of ['šejhu-l-islam','ulema-medžlis','rijaset','statut','mearifski','reisu-l-ulema','naibu-reis','muftija']) assert.ok(c.questions.some(q=>q.section==='Nauči nove pojmove'&&q.q.toLowerCase().includes(term)));
+ assert.equal(c.tables[0].rows.length,5);assert.equal(c.tables[0].headers.length,4);
+ assert.equal(b.exercises.filter(e=>e.kind==='Hadis').length,4);
+ assert.equal(b.exercises.filter(e=>e.kind==='Ajet').length,2);
+ assert.equal(b.exercises.filter(e=>e.kind==='Dova').length,4);
+ assert.ok(b.exercises.at(-1).parts.includes('Ti'));assert.ok(b.exercises.at(-1).parts.includes('Milostiv!'));
+ assert.ok(c.exercises.every(e=>e.kind==='Pojam iz udžbenika'));
+ assert.equal(clozeSpecs[25].at(-1).length,15);
+ for(const lesson of [a,b,c]) for(const e of lesson.exercises) assert.ok(e.parts.every(w=>w&&!/\s/.test(w)));
 });

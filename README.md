@@ -14,7 +14,7 @@ Razvojna grana je `development/v2.1`, izvedena iz objavljenog `main` commita `fa
 - Najbolji puni rezultat sada zahtijeva i puni broj pitanja lekcije; uvezeni rezultat manjeg podskupa ne može podići najbolji puni rezultat.
 - Pregled prikazuje broj tačnih odgovora, a svaka lekcija tačne, netačne i još neprovjerene odgovore. Rezultat pokušaja izričito navodi neodgovorena pitanja; ona se ne računaju kao pogrešna.
 - Format napretka ostaje `version: 2`, ključ `vjeronauka-kviz-v2`. Fixture `tests/fixtures/progress-2.0.1.json` napravljen je prije izmjena logike iz verzije 2.0.1; testira očuvanost redoslijeda, odgovora, slaganja, dopunjavanja, historije i najboljeg rezultata.
-- GitHub Actions provjerava `main` i sve `development/**` grane. Offline keš je `vjeronauka-v2-1-lesson25-1`.
+- GitHub Actions provjerava `main` i sve `development/**` grane. Offline keš je `vjeronauka-v2-1-lesson28-1`.
 - Nastavni sadržaji, trajni identifikatori i stari samostalni HTML nisu mijenjani.
 
 ## Plan razvoja po fazama
@@ -125,3 +125,14 @@ Izvor: vizuelno pregledane štampane stranice 90–92 (PDF indeksi 85–87). Gen
 Izvor: vizuelno pregledane štampane stranice 93–96 (PDF indeksi 88–91). Neusaglašeni rasponi za Osmanlije, naziv osvajanja Beča nasuprot neuspjelom pokušaju u tekstu, izostavljene godine te sažimanje kraja hilafeta i republike izričito su označeni; sporni podaci nisu korišteni za jednoznačno bodovanje. Nisu dopisivane historijske godine kojih nema u tekstu.
 
 Generator: `python scripts/build_lesson25.py`. Ukupno 25 lekcija, 960 pitanja, 402 slaganja, 402 dopunjavanja i 1789 ID-eva. Svih 24 prethodne datoteke podataka ostaju identične. Dodani testovi tabela, pokrivenosti pojmova i osobina, bodovanja, mobilnog prikaza i offline nastavka.
+
+
+## Lekcije 26–28 · štampane stranice 97–106
+
+- „Moj ummete — radionica i kasida” (97–98): 20 pitanja, svih pet novih pojmova, radionica i poruke kaside; 5 tekstova za slaganje i dopunjavanje.
+- „Oblici muslimanskog zajedništva” (99–102): 40 pitanja, porodica/džemat/ummet, četiri hadisa, dva ajeta i dvije dove u transkripciji i prijevodu; 10 tekstova.
+- „Nastanak i razvoj Islamske zajednice u Bosni i Hercegovini” (103–106): 40 pitanja, svih osam pojmova, svih pet etapa tabele i završne rubrike; 8 definicija za slaganje i dopunjavanje. Ove stranice nemaju ajete, hadise ili dove; definicije nisu tako označene.
+
+Generatori: `python scripts/build_lesson26.py`, `python scripts/build_lesson27.py`, `python scripts/build_lesson28.py`; zajednički pomoćni generator `scripts/lesson_builder.py`. Ukupno: **28 lekcija, 1060 pitanja, 425 slaganja i 425 dopunjavanja**, 1938 trajnih ID-eva. Prvih 25 datoteka podataka ostaje identično. Format lokalnog napretka i logika prijave nisu mijenjani. Lokalni samostalni HTML obnavlja se kroz `tmp/build_quiz.py` u radnom prostoru.
+
+Sačuvane su formulacije tekstova udžbenika. Nejasan izraz o aneksiji 1878. označen je napomenom i nije osnova bodovanog pitanja. Tabela ne dopunjava historiju neprovjerenim podacima. Svaka nova vježba koristi postojeću provjeru, pomjeranje riječi i pojedinačne ispravke. Testovi pokrivaju sadržaj, broj pitanja i vježbi, pojmovnike, bodovanje, mobilni prikaz i offline nastavak. Fizički telefon i pametna tabla nisu testirani; lokalno se provjerava mobilni viewport u pregledniku.
