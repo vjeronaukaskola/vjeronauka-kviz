@@ -1,5 +1,13 @@
 # Vjeronauka – kviz 2.1
 
+## Lekcija 34 · Ibadet u odabranim danima i noćima · str. 134–137
+
+Završna lekcija ima **40 pitanja, 16 slaganja i 16 dopunjavanja**. Obuhvaćeni su Kur’an, namaz i sedžda, dobrovoljni post, sadaka, zikr, lijepo ponašanje, dosljednost u obavezama, dova, bošnjački običaji, rubrika „Lijepo je znati” i završni zadaci. Od 40 pitanja, 37 je izvan uvoda. Na ovim stranicama nema zasebnog pojmovnika, tabele ni rubrike o drugim religijama.
+
+Tri ajeta, deset hadiskih navoda, jedno predanje, navod o noćnom namazu i dova za Noć kadr preneseni su riječ po riječ. Zamjenice koje se odnose na Allaha pišu se velikim slovom prema zahtjevu korisnika. Urednička napomena iza dove „??? – navesti dovu na arapskom” nije dio dove; nedostajući arapski tekst nije izmišljen niti dodan. Navodi, uključujući 27. redžeb, ispituju se kao sadržaj knjige bez dodatne ocjene vjerodostojnosti. Izvori ajeta označeni su prema stranici udžbenika. Lični osjećaji i iskustva iz završnih zadataka nisu unaprijed određeni odgovori za bodovanje.
+
+Generator: `python scripts/build_lesson34.py`. Ukupno **34 lekcije, 1433 pitanja, 520 slaganja, 520 dopunjavanja i 2507 trajnih ID-eva**. Otisci prethodnih 33 lekcija čuvaju sav raniji sadržaj; nema promjene formata napretka. Provjere obuhvataju sadržaj, velike početne znakove, bodovanje, izbor pitanja, raspon dopunjavanja, mobilni viewport i nastavak bez interneta. Fizički telefon i pametna tabla zahtijevaju zasebnu ručnu provjeru.
+
 ## Lekcija 33 · Mubarek dani i noći · str. 126–133
 
 Dodano je **101 pitanje**, **27 tekstova za slaganje** i **27 dopunjavanja**. Obrađeni su uvod, svi navedeni dani i četiri noći, deset događaja Ašure, mevludski običaji, ramazan, bajrami, Bedr, Arefat, kalendar, značenja ajeta i hadiskih navoda te kršćanski i jevrejski praznici. Obje tabele imaju svih devet odnosno četiri reda. Nema zasebnog pojmovnika ni pune formule dove na ovim stranicama; pitanja obrađuju pojmove i poruke o dovi.
@@ -22,7 +30,7 @@ Razvojna grana je `development/v2.1`, izvedena iz objavljenog `main` commita `fa
 - Najbolji puni rezultat sada zahtijeva i puni broj pitanja lekcije; uvezeni rezultat manjeg podskupa ne može podići najbolji puni rezultat.
 - Pregled prikazuje broj tačnih odgovora, a svaka lekcija tačne, netačne i još neprovjerene odgovore. Rezultat pokušaja izričito navodi neodgovorena pitanja; ona se ne računaju kao pogrešna.
 - Format napretka ostaje `version: 2`, ključ `vjeronauka-kviz-v2`. Fixture `tests/fixtures/progress-2.0.1.json` napravljen je prije izmjena logike iz verzije 2.0.1; testira očuvanost redoslijeda, odgovora, slaganja, dopunjavanja, historije i najboljeg rezultata.
-- GitHub Actions provjerava `main` i sve `development/**` grane. Offline keš je `vjeronauka-v2-1-lesson33-1`.
+- GitHub Actions provjerava `main` i sve `development/**` grane. Offline keš je `vjeronauka-v2-1-lesson34-1`.
 - Nastavni sadržaji, trajni identifikatori i stari samostalni HTML nisu mijenjani.
 
 ## Plan razvoja po fazama

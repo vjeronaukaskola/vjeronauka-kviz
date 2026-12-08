@@ -36,7 +36,22 @@ test('Posljedice griješenja: 50 pitanja, potpuna tabela, dova, hadisi i pojmovn
   assert.ok(n.exercises[full].parts.includes('Te'));
   assert.ok(n.exercises[full].parts.includes('Tebi'));
 });
-test('Svi nastavni podaci i ID-evi',()=>assert.deepEqual(VQ.validateData(lessons,clozeSpecs,clozeExtras),{lessons:33,questions:1393,exercises:504,cloze:504,ids:2434}));
+test('Svi nastavni podaci i ID-evi',()=>assert.deepEqual(VQ.validateData(lessons,clozeSpecs,clozeExtras),{lessons:34,questions:1433,exercises:520,cloze:520,ids:2507}));
+test('Prethodne 33 lekcije nisu promijenjene dodavanjem završne lekcije',()=>{
+ for(const [file,hash] of Object.entries(require('./fixtures/lessons01-33-hashes.json')))assert.equal(createHash('sha256').update(fs.readFileSync(path.join(__dirname,'../data',file),'utf8').replace(/\r\n/g,'\n')).digest('hex'),hash,file);
+});
+test('Ibadet: sve cjeline, 40 pitanja, 16 tekstova i potpuna dova',()=>{
+ const n=lessons[33];assert.equal(n.id,'ibadet-u-odabranim-danima-i-nocima');assert.equal(n.questions.length,40);assert.equal(n.exercises.length,16);
+ assert.deepEqual([...new Set(n.questions.map(q=>q.page))],[134,135,136,137]);assert.equal(n.questions.filter(q=>q.afterIntro).length,37);
+ for(const section of ['Učenje Kur’ana','Namaz','Dobrovoljni post','Sadaka','Zikr','Islamski način življenja','Dosljednost u izvršavanju obaveza','Dova','Tradicija Bošnjaka','Uradi pokaži','Izaberi zadaću'])assert.ok(n.questions.some(q=>q.section===section),section);
+ assert.equal(n.exercises.filter(e=>e.kind==='Ajet').length,3);assert.equal(n.exercises.filter(e=>e.kind==='Dova').length,1);
+ assert.equal(n.exercises[13].parts.join(' '),'Gospodaru moj, zaista si Ti Onaj Koji prašta, voliš praštanje, pa oprosti mi.');
+ assert.equal(n.exercises[10].parts.join(' '),'Najbolji od vas je onaj koji je najboljeg ponašanja!');
+ for(const [idx,word] of [[0,'Svoje'],[7,'Svojim'],[8,'Svoju'],[9,'Ga!'],[11,'Njegov']])assert.ok(n.exercises[idx].parts.includes(word));
+ assert.ok(n.exercises.every(e=>!e.parts.join(' ').includes('???')));assert.equal(clozeSpecs[33][8].length,15);assert.equal(clozeSpecs[33][10].length,3);
+ for(const spec of clozeSpecs[33])assert.ok(spec.length>=2&&spec.length<=15);
+ assert.equal(n.questions.filter(q=>q.section.startsWith('Lijepo je znati')).length,3);
+});
 test('Svih 32 prethodne lekcije ostaju identične',()=>{
  for(const [file,hash] of Object.entries(require('./fixtures/lessons01-32-hashes.json')))assert.equal(createHash('sha256').update(fs.readFileSync(path.join(__dirname,'../data',file),'utf8').replace(/\r\n/g,'\n')).digest('hex'),hash,file);
 });
