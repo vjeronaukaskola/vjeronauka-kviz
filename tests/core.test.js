@@ -36,7 +36,7 @@ test('Posljedice griješenja: 50 pitanja, potpuna tabela, dova, hadisi i pojmovn
   assert.ok(n.exercises[full].parts.includes('Te'));
   assert.ok(n.exercises[full].parts.includes('Tebi'));
 });
-test('Svi nastavni podaci i ID-evi',()=>assert.deepEqual(VQ.validateData(lessons,clozeSpecs,clozeExtras),{lessons:28,questions:1060,exercises:425,cloze:425,ids:1938}));
+test('Svi nastavni podaci i ID-evi',()=>assert.deepEqual(VQ.validateData(lessons,clozeSpecs,clozeExtras),{lessons:29,questions:1140,exercises:440,cloze:440,ids:2049}));
 
 // Otisak izvornog sadržaja: main 49ea98a99208a40d961975a70c04c54586d222a7.
 // Mijenjati samo nakon odobrene izmjene gradiva, nikada radi utišavanja testa.
@@ -142,4 +142,25 @@ test('Lekcije 26–28: svi novi pojmovi, tekstovi i tabela',()=>{
  assert.ok(c.exercises.every(e=>e.kind==='Pojam iz udžbenika'));
  assert.equal(clozeSpecs[25].at(-1).length,15);
  for(const lesson of [a,b,c]) for(const e of lesson.exercises) assert.ok(e.parts.every(w=>w&&!/\s/.test(w)));
+});
+
+
+test('Svih 28 prethodnih lekcija ostaje identično',()=>{
+ for(const [file,hash] of Object.entries(require('./fixtures/lessons01-28-hashes.json'))) assert.equal(createHash('sha256').update(fs.readFileSync(path.join(__dirname,'../data',file),'utf8').replace(/\r\n/g,'\n')).digest('hex'),hash,file);
+});
+test('Islamska zajednica danas: 80 pitanja, sve rubrike i 15 vježbi',()=>{
+ const n=lessons[28];assert.equal(n.id,'islamska-zajednica-danas');assert.equal(n.questions.length,80);
+ assert.deepEqual([...new Set(n.questions.map(q=>q.page))],[107,108,109,110,111,112,113]);
+ assert.ok(n.questions.filter(q=>q.page>=110).length>40);
+ for(const term of ['urbanizam','varoš','šeher','vakufnama']) assert.ok(n.questions.some(q=>q.section==='Učimo nove pojmove'&&q.q.toLowerCase().includes(term)));
+ assert.equal(n.questions.filter(q=>q.section==='Lijepo je znati · suživot').length,3);
+ assert.ok(n.questions.some(q=>q.opts[q.correct].includes('Pravoslavnu, katoličku, jevrejsku')));
+ assert.equal(n.exercises.length,15);assert.equal(n.exercises.filter(e=>e.kind==='Hadis').length,2);assert.equal(n.exercises.filter(e=>e.kind==='Ajet').length,1);
+ assert.equal(n.exercises[0].parts.join(' '),'Allah neće ujediniti moj Ummet na zabludi, Allahova ruka je sa džematom.');
+ assert.equal(n.exercises[3].parts.join(' '),'Nećete zaslužiti nagradu sve dok ne udijelite dio od onoga što vam je najdraže; a bilo šta vi udijelili Allah će sigurno za to znati.');
+ assert.equal(n.exercises[6].parts.join(' '),'Kad čovjek umre, prestaju sva njegova dobra djela osim u tri slučaja: od trajne sadake, od znanja koje je ostavio pa se njime koriste ljudi i od hairli djeteta koje se moli za njega.');
+ assert.equal(clozeSpecs[28][6].length,15);
+ for(const spec of clozeSpecs[28]) assert.ok(spec.length>=2&&spec.length<=15);
+ assert.deepEqual(n.tables.map(t=>t.rows.length),[9,5]);
+ assert.ok(n.notes[0][1].includes('ne na provjeru važećih propisa'));
 });

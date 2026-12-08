@@ -14,7 +14,7 @@ Razvojna grana je `development/v2.1`, izvedena iz objavljenog `main` commita `fa
 - Najbolji puni rezultat sada zahtijeva i puni broj pitanja lekcije; uvezeni rezultat manjeg podskupa ne može podići najbolji puni rezultat.
 - Pregled prikazuje broj tačnih odgovora, a svaka lekcija tačne, netačne i još neprovjerene odgovore. Rezultat pokušaja izričito navodi neodgovorena pitanja; ona se ne računaju kao pogrešna.
 - Format napretka ostaje `version: 2`, ključ `vjeronauka-kviz-v2`. Fixture `tests/fixtures/progress-2.0.1.json` napravljen je prije izmjena logike iz verzije 2.0.1; testira očuvanost redoslijeda, odgovora, slaganja, dopunjavanja, historije i najboljeg rezultata.
-- GitHub Actions provjerava `main` i sve `development/**` grane. Offline keš je `vjeronauka-v2-1-lesson28-1`.
+- GitHub Actions provjerava `main` i sve `development/**` grane. Offline keš je `vjeronauka-v2-1-lesson29-1`.
 - Nastavni sadržaji, trajni identifikatori i stari samostalni HTML nisu mijenjani.
 
 ## Plan razvoja po fazama
@@ -136,3 +136,14 @@ Generator: `python scripts/build_lesson25.py`. Ukupno 25 lekcija, 960 pitanja, 4
 Generatori: `python scripts/build_lesson26.py`, `python scripts/build_lesson27.py`, `python scripts/build_lesson28.py`; zajednički pomoćni generator `scripts/lesson_builder.py`. Ukupno: **28 lekcija, 1060 pitanja, 425 slaganja i 425 dopunjavanja**, 1938 trajnih ID-eva. Prvih 25 datoteka podataka ostaje identično. Format lokalnog napretka i logika prijave nisu mijenjani. Lokalni samostalni HTML obnavlja se kroz `tmp/build_quiz.py` u radnom prostoru.
 
 Sačuvane su formulacije tekstova udžbenika. Nejasan izraz o aneksiji 1878. označen je napomenom i nije osnova bodovanog pitanja. Tabela ne dopunjava historiju neprovjerenim podacima. Svaka nova vježba koristi postojeću provjeru, pomjeranje riječi i pojedinačne ispravke. Testovi pokrivaju sadržaj, broj pitanja i vježbi, pojmovnike, bodovanje, mobilni prikaz i offline nastavak. Fizički telefon i pametna tabla nisu testirani; lokalno se provjerava mobilni viewport u pregledniku.
+
+
+## Lekcija 29 · Islamska zajednica danas · str. 107–113
+
+Proširena na **80 pitanja** zbog obima gradiva. Organizacija zajednice, njeni organi, glasila i obrazovanje nisu jedina tema: zasebno su obuhvaćeni međureligijski dijalog i suživot, opis čaršije, kasaba i šeher, urbanizam, vakuf, kultura stanovanja, voda i baština. Sva četiri pojma iz pojmovnika imaju izričito pitanje i vlastitu vježbu. Uključeni su svi dijelovi od 107. do 113. štampane stranice.
+
+**15 slaganja i 15 dopunjavanja**: dva cijela hadisa i jedan cijeli ajet, šest vježbi njihovih dijelova, četiri definicije i dva teksta o vakufu. Definicije i autorski tekstovi jasno se razlikuju od ajeta i hadisa. Nema zasebne dove na ovim stranicama. Dopune biraju 2–15 važnih riječi; najveći hadis ima 15 mjesta. Brojčani izbor svih 80 pitanja i zajednička logika pomjeranja/ispravljanja riječi ostaju dostupni.
+
+Dvije dodatne pregledne tabele sažimaju uloge organa i obrazovne ustanove. Jasno su označene kao sažeci, a ne izvorne tabele udžbenika. Organizacione brojke, uvjeti i nadležnosti ispituju se prema izdanju udžbenika; nisu predstavljeni kao provjereni važeći propisi ili ažurirani imenik.
+
+Generator: `python scripts/build_lesson29.py`. Ukupno: **29 lekcija, 1140 pitanja, 440 slaganja, 440 dopunjavanja i 2049 trajnih ID-eva**. Prvih 28 lekcija i format napretka ostaju neizmijenjeni, uz regresijski otisak svih 28 datoteka. Testovi provjeravaju pokrivenost svih stranica i pojmova, tekstove ajeta/hadisa, raspone dopuna, bodovanje nepotpunog kviza, prikaz na mobilnoj širini, tabele, offline čuvanje i odvojene lokalne učenike. Pravi telefon i pametna tabla zahtijevaju zasebnu fizičku provjeru.
