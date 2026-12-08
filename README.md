@@ -1,5 +1,15 @@
 # Vjeronauka – kviz 2.1
 
+## Cloudflare Worker i D1 · priprema prijave
+
+Cloudflare objava koristi `wrangler.jsonc`, serverski ulaz `server/worker.mjs` i postojeću D1 bazu `vjeronauka-korisnici`, dostupnu kao `env.DB`. Sam statički Worker nije dopuštao dodavanje baze u kontrolnoj ploči. Konfiguracija sada dodaje serverski ulaz i vezu s bazom bez promjene nastavnih podataka ili klijentskog napretka.
+
+`npx wrangler deploy` automatski pokreće `node scripts/build-cloudflare.cjs`. U `.cloudflare-public` kopiraju se samo `index.html`, `sw.js` i datoteke iz `css`, `data` i `js`. Serverski kod, testovi, generatori i lokalni snimci ekrana nisu statički resursi aplikacije. GitHub Pages i samostalni HTML ostaju funkcionalni.
+
+`GET /api/health` izvršava samo `SELECT 1` i vraća stanje veze bez čitanja ili upisa učeničkih podataka. Odgovor se ne kešira. Nedostajuća ili nedostupna baza daje 503 bez internih detalja; druge API rute daju 404. Postojeći service worker ne kešira API rute.
+
+**Ovo još nije prijava učenika:** nema kreiranih 70 računa, lozinki ili sesija. Kviz je i dalje javno dostupan. Sljedeći korak je zasebna implementacija i provjera serverske autentifikacije i odvojenog napretka. Sama D1 veza ne ograničava pristup, a javna GitHub Pages kopija i javni repozitorij ne postaju privatni povezivanjem Cloudflarea.
+
 ## Lekcija 34 · Ibadet u odabranim danima i noćima · str. 134–137
 
 Završna lekcija ima **40 pitanja, 16 slaganja i 16 dopunjavanja**. Obuhvaćeni su Kur’an, namaz i sedžda, dobrovoljni post, sadaka, zikr, lijepo ponašanje, dosljednost u obavezama, dova, bošnjački običaji, rubrika „Lijepo je znati” i završni zadaci. Od 40 pitanja, 37 je izvan uvoda. Na ovim stranicama nema zasebnog pojmovnika, tabele ni rubrike o drugim religijama.

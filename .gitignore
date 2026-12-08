@@ -3,3 +3,6 @@ playwright-report/
 test-results/
 __pycache__/
 *.pyc
+.cloudflare-public/
+.wrangler/
+Screenshot_*.png
