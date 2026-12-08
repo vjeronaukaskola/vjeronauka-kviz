@@ -2,6 +2,16 @@
 
 ## Cloudflare Worker i D1 · priprema prijave
 
+### Pripremljena autentifikacija (još nije aktivirana)
+
+`server/auth-worker.mjs`, `auth.mjs`, `login-page.mjs` i `schema.sql` pripremaju 70 imenovanih mjesta `ucenik01`–`ucenik70`. `scripts/provision-students.mjs` jednokratno generira nasumične lozinke sa 128 bita entropije, zasebne soli i PBKDF2-SHA256 otiske (100.000 iteracija); CSV lozinki i SQL za uvoz ostaju izvan repozitorija u `../output/privatni-nalozi`. Ponovno pokretanje odbija prepisati postojeće datoteke. SQL uvoz koristi `INSERT OR IGNORE` i ne mijenja ranije naloge.
+
+Nema javne registracije, imena učenika, e-mailova ni pohrane IP adresa. Schema ograničava identifikatore na 1–70. Pripremljeni sistem koristi Secure/HttpOnly/SameSite=Strict cookie, nasumični token čiji se samo SHA-256 otisak pohranjuje, trajanje 8 sati i jednu aktivnu sesiju po nalogu. Nova prijava opoziva staru. Za POST se traže isti Origin i poseban zaglavni ključ. Prijave su ograničene po nalogu (5/15 min) i globalno (100/min), bez zapisivanja lozinki. Odjava opoziva token na serveru.
+
+Napredak ostaje lokalni, odvojen po identifikatoru naloga, uz izvoz/uvoz za drugi uređaj. Raniji anonimni lokalni napredak se ne briše niti automatski pripisuje novom učeniku. Prethodni profili nisu učenički računi. Cloudflare verzija s aktivnom prijavom zahtijevat će internet; postojeći javni GitHub Pages kviz zadržava offline rad. Autentifikacijski Worker povlači stari service-worker keš na Cloudflare domenu i štiti datoteke kviza na serveru. Već preuzeti javni sadržaj nije moguće opozvati. Javna GitHub kopija nije obuhvaćena ovim ograničenjem.
+
+Aktivirati tek nakon uvoza svih 70 naloga: u `wrangler.jsonc` postaviti `main` na `server/auth-worker.mjs` i `assets.run_worker_first` na `true`; objaviti, testirati prijavu/odjavu dva različita naloga i odbijanje neprijavljenog pristupa podacima. Ne slati CSV lozinki ili SQL otiske na javni GitHub. Prije aktivacije provjeriti željeni tretman javne GitHub Pages kopije s nastavnikom.
+
 Cloudflare objava koristi `wrangler.jsonc`, serverski ulaz `server/worker.mjs` i postojeću D1 bazu `vjeronauka-korisnici`, dostupnu kao `env.DB`. Sam statički Worker nije dopuštao dodavanje baze u kontrolnoj ploči. Konfiguracija sada dodaje serverski ulaz i vezu s bazom bez promjene nastavnih podataka ili klijentskog napretka.
 
 `npx wrangler deploy` automatski pokreće `node scripts/build-cloudflare.cjs`. U `.cloudflare-public` kopiraju se samo `index.html`, `sw.js` i datoteke iz `css`, `data` i `js`. Serverski kod, testovi, generatori i lokalni snimci ekrana nisu statički resursi aplikacije. GitHub Pages i samostalni HTML ostaju funkcionalni.
