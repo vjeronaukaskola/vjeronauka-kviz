@@ -14,7 +14,7 @@ Razvojna grana je `development/v2.1`, izvedena iz objavljenog `main` commita `fa
 - Najbolji puni rezultat sada zahtijeva i puni broj pitanja lekcije; uvezeni rezultat manjeg podskupa ne može podići najbolji puni rezultat.
 - Pregled prikazuje broj tačnih odgovora, a svaka lekcija tačne, netačne i još neprovjerene odgovore. Rezultat pokušaja izričito navodi neodgovorena pitanja; ona se ne računaju kao pogrešna.
 - Format napretka ostaje `version: 2`, ključ `vjeronauka-kviz-v2`. Fixture `tests/fixtures/progress-2.0.1.json` napravljen je prije izmjena logike iz verzije 2.0.1; testira očuvanost redoslijeda, odgovora, slaganja, dopunjavanja, historije i najboljeg rezultata.
-- GitHub Actions provjerava `main` i sve `development/**` grane. Offline keš je `vjeronauka-v2-1-lesson30-1`.
+- GitHub Actions provjerava `main` i sve `development/**` grane. Offline keš je `vjeronauka-v2-1-lesson32-1`.
 - Nastavni sadržaji, trajni identifikatori i stari samostalni HTML nisu mijenjani.
 
 ## Plan razvoja po fazama
@@ -156,3 +156,13 @@ Generator: `python scripts/build_lesson29.py`. Ukupno: **29 lekcija, 1140 pitanj
 **10 slaganja i 10 dopunjavanja** uključuju jedan hadis u cjelini i dva dijela te sedam autorskih tekstova iz udžbenika. Nema ajeta ni zasebne dove. Dvije pregledne tabele sažimaju pojmove i veze građevina s osobama, uz jasno označavanje da su dodatak za ponavljanje. Redni broj uz Sulejmana i nejasan odnos brojeva mahala u Čelebijinom navodu nisu osnova jednoznačnog bodovanja; napomene čuvaju podatke izvora.
 
 Generator: `python scripts/build_lesson30.py`. Ukupno **30 lekcija, 1200 pitanja, 450 slaganja, 450 dopunjavanja i 2130 trajnih ID-eva**. Prvih 29 datoteka podataka i napredak ostaju sačuvani. Regresijske provjere uključuju otiske svih ranijih lekcija, pokrivenost stranica i rubrika, hadis, pojmove, mobilni prikaz, tabele, bodovanje djelimičnog kviza i offline nastavak. Stvarni telefon i pametna tabla nisu fizički provjereni.
+
+
+## Lekcije 31–32 · str. 118–125
+
+- **Pjesma o Bosni (118)** je zasebna oblast s 12 pitanja o prirodnim motivima, ljubavi, čežnji, daljini i refrenu. Sedam tekstova za slaganje i dopunjavanje: šest različitih četverostiha i cijela pjesma s ponovljenim refrenom. Autor nije naveden na stranici i ne ispituje se.
+- **Objekti nastali iz duhovnosti (119–125)** ima 80 pitanja: mahalske i potkupolne džamije, medrese, vakifi, tekije, turbeta, svih pet pojmova, četiri dove, ajet, hadiski navodi, Nizamije i završni zadaci. Dvadeset tekstova obuhvata ajet i njegove dijelove, navod o namazu u džematu, hadis o gradnji džamije i dijelove, osam tekstova četiriju dova (transkripcije i prijevodi) te pet definicija.
+
+Dodane su pregledne tabele objekata i dova. Broj godina rada medrese i riječ „danas” prate vrijeme izdanja, a ne aktuelno stanje. Ne provjerava se promjenjivi broj godina niti redoslijed građevinskih dijelova za koji nije vidljiv potreban predložak. Transkripcije dova i prijevodi ostaju prema udžbeniku, uz izvorna velika slova.
+
+Generatori: `python scripts/build_lesson31.py` i `python scripts/build_lesson32.py`. Ukupno **32 lekcije, 1292 pitanja, 477 slaganja, 477 dopunjavanja, 2278 trajnih ID-eva**. Prethodnih 30 lekcija ostaje identično, provjereno otiscima datoteka. Format napretka i postojeće funkcije nisu mijenjani. Provjere pokrivaju sadržaj, izvore, dopune od 2–15 riječi, brojčani izbor zadataka, bodovanje, mobilni viewport, offline nastavak i odvojene učenike. Fizički telefon i pametna tabla nisu zasebno testirani.

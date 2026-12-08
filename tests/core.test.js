@@ -36,7 +36,7 @@ test('Posljedice griješenja: 50 pitanja, potpuna tabela, dova, hadisi i pojmovn
   assert.ok(n.exercises[full].parts.includes('Te'));
   assert.ok(n.exercises[full].parts.includes('Tebi'));
 });
-test('Svi nastavni podaci i ID-evi',()=>assert.deepEqual(VQ.validateData(lessons,clozeSpecs,clozeExtras),{lessons:30,questions:1200,exercises:450,cloze:450,ids:2130}));
+test('Svi nastavni podaci i ID-evi',()=>assert.deepEqual(VQ.validateData(lessons,clozeSpecs,clozeExtras),{lessons:32,questions:1292,exercises:477,cloze:477,ids:2278}));
 
 // Otisak izvornog sadržaja: main 49ea98a99208a40d961975a70c04c54586d222a7.
 // Mijenjati samo nakon odobrene izmjene gradiva, nikada radi utišavanja testa.
@@ -183,4 +183,29 @@ test('Šeheri: 60 pitanja, svi dijelovi, suživot, hadis i deset tekstova',()=>{
  for(const spec of clozeSpecs[29]) assert.ok(spec.length>=2&&spec.length<=15);
  assert.deepEqual(n.tables.map(t=>t.rows.length),[8,6]);
  assert.ok(n.notes.at(-1)[1].includes('ne zadaje se njihovo sabiranje'));
+});
+
+
+test('Svih 30 prethodnih lekcija ostaje identično',()=>{
+ for(const [file,hash] of Object.entries(require('./fixtures/lessons01-30-hashes.json'))) assert.equal(createHash('sha256').update(fs.readFileSync(path.join(__dirname,'../data',file),'utf8').replace(/\r\n/g,'\n')).digest('hex'),hash,file);
+});
+test('Pjesma o Bosni: zasebna oblast, 12 pitanja i cjelovita pjesma',()=>{
+ const n=lessons[30];assert.equal(n.id,'pjesma-o-bosni');assert.equal(n.pages,'118');assert.equal(n.questions.length,12);assert.equal(n.exercises.length,7);
+ assert.ok(n.exercises.every(e=>e.kind==='Pjesma'));assert.ok(n.questions.every(q=>q.page===118));
+ const whole=n.exercises.at(-1).parts.join(' ');assert.equal(whole,n.exercises.slice(0,6).map(e=>e.parts.join(' ')).join(' ')+' '+n.exercises[2].parts.join(' ')+' '+n.exercises[3].parts.join(' '));
+ assert.equal(clozeSpecs[30][6].length,15);
+});
+test('Objekti iz duhovnosti: 80 pitanja, sve rubrike, dove i pojmovi',()=>{
+ const n=lessons[31];assert.equal(n.id,'objekti-nastali-iz-duhovnosti');assert.equal(n.questions.length,80);assert.equal(n.exercises.length,20);
+ assert.deepEqual([...new Set(n.questions.map(q=>q.page))],[119,120,121,122,123,124,125]);
+ for(const term of ['hairli','ćerpić','kanat','sofa','stalaktit'])assert.ok(n.questions.some(q=>q.section==='Učimo nove pojmove'&&q.q.toLowerCase().includes(term)));
+ assert.equal(n.exercises.filter(e=>e.kind==='Dova').length,8);
+ assert.equal(n.exercises[0].parts.join(' '),'Allahove džamije grade oni koji u Allaha i u onaj svijet vjeruju i koji namaz obavljaju i zekat daju i koji se nikoga osim Allaha ne boje; oni su, nadati se je, na pravom putu.');
+ assert.equal(n.exercises[4].parts.join(' '),'Ko sagradi džamiju, makar kao gnijezdo čaplje, Allah će mu sagraditi kuću u Džennetu!');
+ assert.equal(n.exercises[7].parts.join(' '),'ALLAHUME FTAH-LI EBVABE RAHMETIKE.');
+ assert.equal(n.exercises[9].parts.join(' '),'ALLAHUME INNI ESELUKE MIN FADILIKE.');
+ assert.equal(n.exercises[12].parts.filter(w=>w==='Tebe'||w==='Tebe.').length,2);
+ assert.ok(n.exercises[14].parts.includes('Svoj'));assert.equal(clozeSpecs[31][7].length,2);
+ assert.ok(n.questions.filter(q=>q.section==='Nizamije').length>=7);assert.deepEqual(n.tables.map(t=>t.rows.length),[4,4]);
+ for(const specs of [clozeSpecs[30],clozeSpecs[31]])for(const spec of specs)assert.ok(spec.length>=2&&spec.length<=15);
 });
