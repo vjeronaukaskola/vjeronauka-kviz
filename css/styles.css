@@ -6,6 +6,7 @@
 .piece.swap-selected{outline:3px solid #245c9e;outline-offset:3px}.swap-hint{font-size:14px;color:#315477;line-height:1.6;margin:16px 0 10px}.swap-controls{display:flex;flex-wrap:wrap;gap:8px}.swap-controls button{font-size:14px;padding:10px 13px}
 
 .move-position{display:flex;align-items:center;gap:8px;font-size:14px}.move-position select{font:inherit;border:1px solid #b7c9be;border-radius:8px;padding:10px;background:#fff;color:#193a36;min-width:70px}.swap-controls{padding:12px 0}.swap-controls button{min-height:44px}
+#notesContent{overflow-wrap:anywhere}
 .lesson-table{width:100%;border-collapse:collapse;margin:14px 0;font-size:18px;line-height:1.5;table-layout:fixed}
 .lesson-table caption{text-align:left;font-size:23px;font-weight:750;margin:22px 0 12px}
 .lesson-table th,.lesson-table td{padding:13px 15px;border:1px solid #cad9ce;text-align:left;vertical-align:top;overflow-wrap:anywhere}

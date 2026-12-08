@@ -1,5 +1,13 @@
 # Vjeronauka – kviz 2.1
 
+## Lekcija 33 · Mubarek dani i noći · str. 126–133
+
+Dodano je **101 pitanje**, **27 tekstova za slaganje** i **27 dopunjavanja**. Obrađeni su uvod, svi navedeni dani i četiri noći, deset događaja Ašure, mevludski običaji, ramazan, bajrami, Bedr, Arefat, kalendar, značenja ajeta i hadiskih navoda te kršćanski i jevrejski praznici. Obje tabele imaju svih devet odnosno četiri reda. Nema zasebnog pojmovnika ni pune formule dove na ovim stranicama; pitanja obrađuju pojmove i poruke o dovi.
+
+Tekstovi uključuju pet cjelovitih kur’anskih navoda, jedanaest hadiskih navoda, deset dijelova ajeta i kratki navod o namazu. Prijevodi, velika slova i izvorne formulacije su sačuvani. Hadisi su označeni kao navodi udžbenika, bez dodatne tvrdnje o vjerodostojnosti. Neprecizni opisi Uskrsa i Pashe nisu postavljeni kao tačni odgovori: bilješke ih izričito označavaju i upućuju na [Katekizam](https://www.vatican.va/content/catechism/en/part_one/section_two/chapter_two/article_6.html) i [jevrejski opis Pashe](https://www.chabad.org/holidays/passover/pesach_cdo/aid/1846/jewish/How-to-Celebrate-Passover.htm). Raniji nastavni sadržaj nije mijenjan.
+
+Generator: `python scripts/build_lesson33.py`. Ukupno **33 lekcije, 1393 pitanja, 504 slaganja, 504 dopunjavanja i 2434 trajna identifikatora**. Otisci svih prethodnih 32 lekcija čuvaju sadržaj; format napretka nije mijenjan. Testovi provjeravaju izvore, raspon dopuna, bodovanje neodgovorenih pitanja, izbor zadataka, tabele, mobilni viewport i offline nastavak. Fizički telefon i pametna tabla i dalje zahtijevaju zasebnu ručnu provjeru.
+
 ## Odjava i odvojeni učenici
 
 Napredak se ne šalje na server i nije vezan za IP adresu. Svaki preglednik ima svoju lokalnu pohranu. Dugme „Odjavi se” čuva napredak i otvara izbor lokalnog profila; „Novi učenik” pravi prazan profil bez brisanja prethodnog. Odabirom ranijeg profila nastavlja se njegov napredak. Postojeći napredak iz verzije 2.0.1 pripada profilu „Učenik 1”. Odjava ostaje aktivna nakon osvježavanja i obavještava druge otvorene kartice istog preglednika.
@@ -14,7 +22,7 @@ Razvojna grana je `development/v2.1`, izvedena iz objavljenog `main` commita `fa
 - Najbolji puni rezultat sada zahtijeva i puni broj pitanja lekcije; uvezeni rezultat manjeg podskupa ne može podići najbolji puni rezultat.
 - Pregled prikazuje broj tačnih odgovora, a svaka lekcija tačne, netačne i još neprovjerene odgovore. Rezultat pokušaja izričito navodi neodgovorena pitanja; ona se ne računaju kao pogrešna.
 - Format napretka ostaje `version: 2`, ključ `vjeronauka-kviz-v2`. Fixture `tests/fixtures/progress-2.0.1.json` napravljen je prije izmjena logike iz verzije 2.0.1; testira očuvanost redoslijeda, odgovora, slaganja, dopunjavanja, historije i najboljeg rezultata.
-- GitHub Actions provjerava `main` i sve `development/**` grane. Offline keš je `vjeronauka-v2-1-lesson32-1`.
+- GitHub Actions provjerava `main` i sve `development/**` grane. Offline keš je `vjeronauka-v2-1-lesson33-1`.
 - Nastavni sadržaji, trajni identifikatori i stari samostalni HTML nisu mijenjani.
 
 ## Plan razvoja po fazama

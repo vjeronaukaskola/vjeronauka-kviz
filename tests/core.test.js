@@ -36,7 +36,21 @@ test('Posljedice griješenja: 50 pitanja, potpuna tabela, dova, hadisi i pojmovn
   assert.ok(n.exercises[full].parts.includes('Te'));
   assert.ok(n.exercises[full].parts.includes('Tebi'));
 });
-test('Svi nastavni podaci i ID-evi',()=>assert.deepEqual(VQ.validateData(lessons,clozeSpecs,clozeExtras),{lessons:32,questions:1292,exercises:477,cloze:477,ids:2278}));
+test('Svi nastavni podaci i ID-evi',()=>assert.deepEqual(VQ.validateData(lessons,clozeSpecs,clozeExtras),{lessons:33,questions:1393,exercises:504,cloze:504,ids:2434}));
+test('Svih 32 prethodne lekcije ostaju identične',()=>{
+ for(const [file,hash] of Object.entries(require('./fixtures/lessons01-32-hashes.json')))assert.equal(createHash('sha256').update(fs.readFileSync(path.join(__dirname,'../data',file),'utf8').replace(/\r\n/g,'\n')).digest('hex'),hash,file);
+});
+test('Mubarek vremena: sve stranice, dani, noći, druge religije i citati',()=>{
+ const n=lessons[32];assert.equal(n.id,'mubarek-dani-i-noci');assert.equal(n.questions.length,101);assert.equal(n.exercises.length,27);
+ assert.deepEqual([...new Set(n.questions.map(q=>q.page))],[126,127,128,129,130,131,132,133]);
+ for(const term of ['petak','ponedjeljak','ašura','mevlud','ramazan','bedr','arefat','kurban','hidžretsk','regaib','miradž','berat','kadr','božić','uskrs','hanuka','hamiša','pasha','jom kipur','roš hašena','sabat','nafil'])assert.ok(n.questions.some(q=>(q.q+' '+q.section+' '+q.opts[q.correct]).toLowerCase().includes(term)),term);
+ assert.deepEqual(n.tables.map(t=>t.rows.length),[9,4]);
+ assert.equal(n.exercises.filter(e=>e.kind==='Ajet').length,5);assert.equal(n.exercises.filter(e=>e.kind==='Hadiski navod iz udžbenika').length,11);
+ assert.equal(n.exercises[12].parts.join(' '),'Sudbinu ne može izmijeniti ništa osim dove.');
+ assert.equal(clozeSpecs[32][15].length,15);assert.ok(n.exercises[11].parts.includes('Onaj'));assert.ok(n.exercises[11].parts.includes('Svoga'));
+ for(const spec of clozeSpecs[32])assert.ok(spec.length>=2&&spec.length<=15);
+ assert.ok(n.notes.some(([title])=>title==='Napomene uz nepreciznosti izvora'));
+});
 
 // Otisak izvornog sadržaja: main 49ea98a99208a40d961975a70c04c54586d222a7.
 // Mijenjati samo nakon odobrene izmjene gradiva, nikada radi utišavanja testa.
