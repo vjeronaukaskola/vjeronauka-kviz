@@ -1,5 +1,5 @@
 // Local browser-test server only. Never shipped as an asset.
-const http=require('node:http'),fs=require('node:fs'),path=require('node:path');
+const https=require('node:https'),fs=require('node:fs'),path=require('node:path');
 const {DatabaseSync}=require('node:sqlite');
 const root=path.resolve(__dirname,'..'),sql=new DatabaseSync(':memory:');
 sql.exec(fs.readFileSync(path.join(root,'server/schema.sql'),'utf8'));
@@ -8,6 +8,9 @@ const DB={prepare(query){let values=[];return {bind(...v){values=v;return this},
  const {passwordHash}=await import('../server/auth.mjs'),worker=(await import('../server/auth-worker.mjs')).default;
  for(const id of [1,2])sql.prepare('INSERT INTO quiz_users(id,username,salt,password_hash) VALUES(?,?,?,?)').run(id,'ucenik0'+id,'browser-test',await passwordHash('test-only-password','browser-test'));
  const ASSETS={async fetch(req){let p=new URL(req.url).pathname;if(p==='/')p='/index.html';const file=path.resolve(root,'.'+p);if(!file.startsWith(root+path.sep)||!fs.existsSync(file))return new Response('Not found',{status:404});return new Response(fs.readFileSync(file),{headers:{'Content-Type':p.endsWith('.css')?'text/css':p.endsWith('.js')?'application/javascript':'text/html'}})}};
- const server=http.createServer(async(req,res)=>{try{const chunks=[];for await(const c of req)chunks.push(c);const request=new Request('http://127.0.0.1:8001'+req.url,{method:req.method,headers:req.headers,...(['GET','HEAD'].includes(req.method)?{}:{body:Buffer.concat(chunks)})});const r=await worker.fetch(request,{DB,ASSETS});res.writeHead(r.status,Object.fromEntries(r.headers));res.end(Buffer.from(await r.arrayBuffer()))}catch(e){res.writeHead(500).end('Test server failed')}});
+ // Ephemeral test TLS material stays in memory and is never committed or exported.
+ const certificate=await require('selfsigned').generate([{name:'commonName',value:'localhost'}],{days:1,keySize:2048,extensions:[{name:'subjectAltName',altNames:[{type:2,value:'localhost'},{type:7,ip:'127.0.0.1'}]}]});
+ const tls={cert:certificate.cert,key:certificate.private};
+ const server=https.createServer(tls,async(req,res)=>{try{const chunks=[];for await(const c of req)chunks.push(c);const request=new Request('https://127.0.0.1:8001'+req.url,{method:req.method,headers:req.headers,...(['GET','HEAD'].includes(req.method)?{}:{body:Buffer.concat(chunks)})});const r=await worker.fetch(request,{DB,ASSETS});res.writeHead(r.status,Object.fromEntries(r.headers));res.end(Buffer.from(await r.arrayBuffer()))}catch(e){res.writeHead(500).end('Test server failed')}});
  server.listen(8001,'127.0.0.1',()=>console.log('AUTH_TEST_READY'));
 })();

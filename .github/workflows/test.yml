@@ -14,6 +14,6 @@ jobs:
       - run: node --check js/core.js && node --check js/app.js && node --check js/progress.js && node --check sw.js && for f in data/*.js; do node --check "$f" || exit 1; done
       - run: node --test tests/*.test.js
 
-      - run: npm install --no-save --no-package-lock @playwright/test@1.51.1
+      - run: npm install --no-save --no-package-lock @playwright/test@1.51.1 selfsigned@5.5.0
       - run: npx playwright install --with-deps chromium
       - run: npx playwright test
