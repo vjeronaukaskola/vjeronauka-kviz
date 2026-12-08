@@ -14,7 +14,7 @@ Razvojna grana je `development/v2.1`, izvedena iz objavljenog `main` commita `fa
 - Najbolji puni rezultat sada zahtijeva i puni broj pitanja lekcije; uvezeni rezultat manjeg podskupa ne može podići najbolji puni rezultat.
 - Pregled prikazuje broj tačnih odgovora, a svaka lekcija tačne, netačne i još neprovjerene odgovore. Rezultat pokušaja izričito navodi neodgovorena pitanja; ona se ne računaju kao pogrešna.
 - Format napretka ostaje `version: 2`, ključ `vjeronauka-kviz-v2`. Fixture `tests/fixtures/progress-2.0.1.json` napravljen je prije izmjena logike iz verzije 2.0.1; testira očuvanost redoslijeda, odgovora, slaganja, dopunjavanja, historije i najboljeg rezultata.
-- GitHub Actions provjerava `main` i sve `development/**` grane. Offline keš je `vjeronauka-v2-1-lesson29-1`.
+- GitHub Actions provjerava `main` i sve `development/**` grane. Offline keš je `vjeronauka-v2-1-lesson30-1`.
 - Nastavni sadržaji, trajni identifikatori i stari samostalni HTML nisu mijenjani.
 
 ## Plan razvoja po fazama
@@ -147,3 +147,12 @@ Proširena na **80 pitanja** zbog obima gradiva. Organizacija zajednice, njeni o
 Dvije dodatne pregledne tabele sažimaju uloge organa i obrazovne ustanove. Jasno su označene kao sažeci, a ne izvorne tabele udžbenika. Organizacione brojke, uvjeti i nadležnosti ispituju se prema izdanju udžbenika; nisu predstavljeni kao provjereni važeći propisi ili ažurirani imenik.
 
 Generator: `python scripts/build_lesson29.py`. Ukupno: **29 lekcija, 1140 pitanja, 440 slaganja, 440 dopunjavanja i 2049 trajnih ID-eva**. Prvih 28 lekcija i format napretka ostaju neizmijenjeni, uz regresijski otisak svih 28 datoteka. Testovi provjeravaju pokrivenost svih stranica i pojmova, tekstove ajeta/hadisa, raspone dopuna, bodovanje nepotpunog kviza, prikaz na mobilnoj širini, tabele, offline čuvanje i odvojene lokalne učenike. Pravi telefon i pametna tabla zahtijevaju zasebnu fizičku provjeru.
+
+
+## Lekcija 30 · Šeheri u Bosni i Hercegovini · str. 114–117
+
+**60 pitanja** obuhvata odlomak o Travniku, nastanak i položaj šehera, tabije i jezgro, ulice, vodovode, česme, šadrvane, mostove i graditelje, sahat-kule, muvekithanu i muvekita, mahale, suživot i stambenu kulturu, Poslanikov primjer te telale i završne zadatke. Naglasak je na gradivu poslije uvodnog odlomka. Sadržaj o pravoslavcima, katolicima i Jevrejima obuhvaćen je u rubrici suživota. Nema posebnog pojmovnika; pojmovi objašnjeni u tekstu izričito su ispitani i sažeti u tabeli.
+
+**10 slaganja i 10 dopunjavanja** uključuju jedan hadis u cjelini i dva dijela te sedam autorskih tekstova iz udžbenika. Nema ajeta ni zasebne dove. Dvije pregledne tabele sažimaju pojmove i veze građevina s osobama, uz jasno označavanje da su dodatak za ponavljanje. Redni broj uz Sulejmana i nejasan odnos brojeva mahala u Čelebijinom navodu nisu osnova jednoznačnog bodovanja; napomene čuvaju podatke izvora.
+
+Generator: `python scripts/build_lesson30.py`. Ukupno **30 lekcija, 1200 pitanja, 450 slaganja, 450 dopunjavanja i 2130 trajnih ID-eva**. Prvih 29 datoteka podataka i napredak ostaju sačuvani. Regresijske provjere uključuju otiske svih ranijih lekcija, pokrivenost stranica i rubrika, hadis, pojmove, mobilni prikaz, tabele, bodovanje djelimičnog kviza i offline nastavak. Stvarni telefon i pametna tabla nisu fizički provjereni.

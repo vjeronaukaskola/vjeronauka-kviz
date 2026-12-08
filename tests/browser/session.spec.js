@@ -5,8 +5,8 @@ test('Drugi preglednik počinje od nule; odjava i novi učenik čuvaju odvojeni 
   await page.locator('#signOut').click();await expect(page.locator('#sessionGate')).toBeVisible();
   await page.reload();await expect(page.locator('main')).toBeHidden();
   const other=await browser.newContext(),otherPage=await other.newPage();
-  await otherPage.goto('http://127.0.0.1:8000/');await expect(otherPage.locator('#dashboardStats')).toContainText('0 / 1140');await other.close();
-  await page.locator('#newLearner').click();await expect(page.locator('#dashboardStats')).toContainText('0 / 1140');
+  await otherPage.goto('http://127.0.0.1:8000/');await expect(otherPage.locator('#dashboardStats')).toContainText('0 / 1200');await other.close();
+  await page.locator('#newLearner').click();await expect(page.locator('#dashboardStats')).toContainText('0 / 1200');
   await page.locator('#signOut').click();await page.locator('#localProfile').selectOption('legacy');
-  await page.locator('#signIn').click();await expect(page.locator('#dashboardStats')).toContainText('1 / 1140');
+  await page.locator('#signIn').click();await expect(page.locator('#dashboardStats')).toContainText('1 / 1200');
 });

@@ -36,7 +36,7 @@ test('Posljedice griješenja: 50 pitanja, potpuna tabela, dova, hadisi i pojmovn
   assert.ok(n.exercises[full].parts.includes('Te'));
   assert.ok(n.exercises[full].parts.includes('Tebi'));
 });
-test('Svi nastavni podaci i ID-evi',()=>assert.deepEqual(VQ.validateData(lessons,clozeSpecs,clozeExtras),{lessons:29,questions:1140,exercises:440,cloze:440,ids:2049}));
+test('Svi nastavni podaci i ID-evi',()=>assert.deepEqual(VQ.validateData(lessons,clozeSpecs,clozeExtras),{lessons:30,questions:1200,exercises:450,cloze:450,ids:2130}));
 
 // Otisak izvornog sadržaja: main 49ea98a99208a40d961975a70c04c54586d222a7.
 // Mijenjati samo nakon odobrene izmjene gradiva, nikada radi utišavanja testa.
@@ -163,4 +163,24 @@ test('Islamska zajednica danas: 80 pitanja, sve rubrike i 15 vježbi',()=>{
  for(const spec of clozeSpecs[28]) assert.ok(spec.length>=2&&spec.length<=15);
  assert.deepEqual(n.tables.map(t=>t.rows.length),[9,5]);
  assert.ok(n.notes[0][1].includes('ne na provjeru važećih propisa'));
+});
+
+
+test('Svih 29 prethodnih lekcija ostaje identično',()=>{
+ for(const [file,hash] of Object.entries(require('./fixtures/lessons01-29-hashes.json'))) assert.equal(createHash('sha256').update(fs.readFileSync(path.join(__dirname,'../data',file),'utf8').replace(/\r\n/g,'\n')).digest('hex'),hash,file);
+});
+test('Šeheri: 60 pitanja, svi dijelovi, suživot, hadis i deset tekstova',()=>{
+ const n=lessons[29];assert.equal(n.id,'seheri-u-bosni-i-hercegovini');assert.equal(n.questions.length,60);
+ assert.deepEqual([...new Set(n.questions.map(q=>q.page))],[114,115,116,117]);
+ assert.equal(n.questions.filter(q=>q.afterIntro).length,57);
+ for(const term of ['čikme','šadrvani','muvekithana','muvekit','tavafu-l-kudum','telali']) assert.ok(n.questions.some(q=>(q.q+' '+q.section).toLowerCase().includes(term)));
+ assert.ok(n.questions.some(q=>q.opts[q.correct].includes('katoličkih')));
+ assert.ok(n.questions.some(q=>q.opts[q.correct].includes('jevrejsku')));
+ assert.ok(n.questions.some(q=>q.q.includes('pravoslavnih')));
+ assert.equal(n.exercises.length,10);assert.equal(n.exercises.filter(e=>e.kind==='Hadis').length,1);
+ assert.equal(n.exercises[0].parts.join(' '),'Allahov Poslanik, sallallahu ‘alejhi ve sellem, bi po povratku s nekog puta prvo otišao u mesdžid i klanjao dva rekata...');
+ assert.equal(clozeSpecs[29][0].length,10);
+ for(const spec of clozeSpecs[29]) assert.ok(spec.length>=2&&spec.length<=15);
+ assert.deepEqual(n.tables.map(t=>t.rows.length),[8,6]);
+ assert.ok(n.notes.at(-1)[1].includes('ne zadaje se njihovo sabiranje'));
 });
