@@ -28,5 +28,5 @@ test('Cloudflare: objavljuju se samo datoteke kviza, identične izvornim',()=>{
  for(const dir of ['css','data','js'])for(const f of fs.readdirSync(path.join(out,dir)))assert.deepEqual(fs.readFileSync(path.join(out,dir,f)),fs.readFileSync(path.join(root,dir,f)));
  assert.deepEqual(fs.readFileSync(path.join(out,'index.html')),fs.readFileSync(path.join(root,'index.html')));
  const config=JSON.parse(fs.readFileSync(path.join(root,'wrangler.jsonc'),'utf8'));
- assert.equal(config.main,'server/worker.mjs');assert.equal(config.d1_databases[0].binding,'DB');assert.deepEqual(config.assets.run_worker_first,['/api/*']);
+ assert.equal(config.main,'server/auth-worker.mjs');assert.equal(config.d1_databases[0].binding,'DB');assert.equal(config.assets.run_worker_first,true);
 });

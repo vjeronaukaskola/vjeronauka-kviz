@@ -1,24 +1,20 @@
 # Vjeronauka – kviz 2.1
 
-## Cloudflare Worker i D1 · priprema prijave
+## Cloudflare · prijava za 70 učenika
 
-### Pripremljena autentifikacija (još nije aktivirana)
+Nakon nastavnikove potvrde da je u D1 bazu uvezeno 70 naloga, konfiguracija aktivira `server/auth-worker.mjs` i `assets.run_worker_first: true`. GitHub objava automatski pokreće Cloudflare deployment. Zaštićeni ulaz je https://vjeronauka-kviz.vjeronaukaosmuhsinrizvic.workers.dev/ . Prije dijeljenja učenicima provjeriti stvarnu prijavu, odjavu i izolaciju dva naloga.
 
-`server/auth-worker.mjs`, `auth.mjs`, `login-page.mjs` i `schema.sql` pripremaju 70 imenovanih mjesta `ucenik01`–`ucenik70`. `scripts/provision-students.mjs` jednokratno generira nasumične lozinke sa 128 bita entropije, zasebne soli i PBKDF2-SHA256 otiske (100.000 iteracija); CSV lozinki i SQL za uvoz ostaju izvan repozitorija u `../output/privatni-nalozi`. Ponovno pokretanje odbija prepisati postojeće datoteke. SQL uvoz koristi `INSERT OR IGNORE` i ne mijenja ranije naloge.
+Nalozi su `ucenik01`–`ucenik70`, bez javne registracije, imena učenika, e-mailova ili pohrane IP adresa. `scripts/provision-students.mjs` jednokratno generira nasumične lozinke sa 128 bita entropije, zasebne soli i PBKDF2-SHA256 otiske (100.000 iteracija). Privatni CSV i SQL ostaju izvan repozitorija u `../output/privatni-nalozi`; ne objavljivati ih. Generator odbija prepisati postojeće datoteke, a SQL koristi `INSERT OR IGNORE`.
 
-Nema javne registracije, imena učenika, e-mailova ni pohrane IP adresa. Schema ograničava identifikatore na 1–70. Pripremljeni sistem koristi Secure/HttpOnly/SameSite=Strict cookie, nasumični token čiji se samo SHA-256 otisak pohranjuje, trajanje 8 sati i jednu aktivnu sesiju po nalogu. Nova prijava opoziva staru. Za POST se traže isti Origin i poseban zaglavni ključ. Prijave su ograničene po nalogu (5/15 min) i globalno (100/min), bez zapisivanja lozinki. Odjava opoziva token na serveru.
+Sesija koristi Secure/HttpOnly/SameSite=Strict cookie i nasumični token čiji se samo SHA-256 otisak pohranjuje, traje 8 sati i dopušta jednu aktivnu sesiju po nalogu. Nova prijava opoziva staru; odjava opoziva token na serveru. POST zahtijeva isti Origin i poseban zaglavni ključ. Ograničenja prijava: 5 pokušaja u 15 minuta po nalogu i 100 u minuti globalno. Lozinke se ne zapisuju u logove.
 
-Napredak ostaje lokalni, odvojen po identifikatoru naloga, uz izvoz/uvoz za drugi uređaj. Raniji anonimni lokalni napredak se ne briše niti automatski pripisuje novom učeniku. Prethodni profili nisu učenički računi. Cloudflare verzija s aktivnom prijavom zahtijevat će internet; postojeći javni GitHub Pages kviz zadržava offline rad. Autentifikacijski Worker povlači stari service-worker keš na Cloudflare domenu i štiti datoteke kviza na serveru. Već preuzeti javni sadržaj nije moguće opozvati. Javna GitHub kopija nije obuhvaćena ovim ograničenjem.
+Napredak ostaje lokalni, odvojen po identifikatoru naloga i pregledniku. Za drugi uređaj koristiti izvoz/uvoz; nema automatske sinhronizacije rezultata. Raniji anonimni napredak se ne briše niti automatski pripisuje učeniku. Cloudflare prijava zahtijeva internet i povlači stari service-worker keš na toj domeni.
 
-Aktivirati tek nakon uvoza svih 70 naloga: u `wrangler.jsonc` postaviti `main` na `server/auth-worker.mjs` i `assets.run_worker_first` na `true`; objaviti, testirati prijavu/odjavu dva različita naloga i odbijanje neprijavljenog pristupa podacima. Ne slati CSV lozinki ili SQL otiske na javni GitHub. Prije aktivacije provjeriti željeni tretman javne GitHub Pages kopije s nastavnikom.
+**Ograničenje vrijedi za Cloudflare link.** Postojeći GitHub Pages i javni izvorni kod ostaju dostupni; GitHub Pages zadržava offline rad i ranije lokalne profile. Zatvaranje javne kopije zasebna je odluka nastavnika. Već preuzeti sadržaj nije moguće opozvati. Opisi starih faza ispod odnose se na GitHub Pages aplikaciju.
 
-Cloudflare objava koristi `wrangler.jsonc`, serverski ulaz `server/worker.mjs` i postojeću D1 bazu `vjeronauka-korisnici`, dostupnu kao `env.DB`. Sam statički Worker nije dopuštao dodavanje baze u kontrolnoj ploči. Konfiguracija sada dodaje serverski ulaz i vezu s bazom bez promjene nastavnih podataka ili klijentskog napretka.
+`npx wrangler deploy` pokreće `node scripts/build-cloudflare.cjs`, koji u `.cloudflare-public` kopira samo `index.html`, `sw.js`, `css`, `data` i `js`. Server, testovi, generatori i snimci ekrana nisu javni statički resursi. D1 baza `vjeronauka-korisnici` vezana je kao `DB`. `/api/health` provjerava vezu bez otkrivanja korisničkih podataka. Zaštićeni resursi bez sesije vraćaju 401; početna stranica prikazuje prijavu.
 
-`npx wrangler deploy` automatski pokreće `node scripts/build-cloudflare.cjs`. U `.cloudflare-public` kopiraju se samo `index.html`, `sw.js` i datoteke iz `css`, `data` i `js`. Serverski kod, testovi, generatori i lokalni snimci ekrana nisu statički resursi aplikacije. GitHub Pages i samostalni HTML ostaju funkcionalni.
-
-`GET /api/health` izvršava samo `SELECT 1` i vraća stanje veze bez čitanja ili upisa učeničkih podataka. Odgovor se ne kešira. Nedostajuća ili nedostupna baza daje 503 bez internih detalja; druge API rute daju 404. Postojeći service worker ne kešira API rute.
-
-**Ovo još nije prijava učenika:** nema kreiranih 70 računa, lozinki ili sesija. Kviz je i dalje javno dostupan. Sljedeći korak je zasebna implementacija i provjera serverske autentifikacije i odvojenog napretka. Sama D1 veza ne ograničava pristup, a javna GitHub Pages kopija i javni repozitorij ne postaju privatni povezivanjem Cloudflarea.
+Provjere: `node --test tests/*.test.js` i `npx playwright test`. Test prijave koristi privremeni HTTPS certifikat u memoriji, bez privatnih ključeva u repozitoriju. Browser test potvrđuje odjavu, HTTP-only cookie i zaseban napredak. Stvarni telefon i pametna tabla ostaju zasebna ručna provjera.
 
 ## Lekcija 34 · Ibadet u odabranim danima i noćima · str. 134–137
 
