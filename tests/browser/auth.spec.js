@@ -55,7 +55,7 @@ test('Cloud progress: sukob ne prepisuje noviji rad i obje kopije ostaju',async(
  const prior=await (await context.request.get(base+'/api/progress')).json();const newer=structuredClone(prior.data);newer.extra.board=true;
  expect((await context.request.put(base+'/api/progress',{headers:{Origin:base,'X-VQ-Request':'1'},data:{revision:prior.revision,data:newer}})).status()).toBe(200);
  await page.evaluate(()=>{extra.board=false;last={lessonId:lessons[1].id,screen:'quiz'};return saveProgress()});await expect(page.locator('#storageStatus')).toContainText('noviji napredak');
- expect((await (await context.request.get(base+'/api/progress')).json()).data.extra.board).toBe(true);
+ expect((await (await context.request.get(base+'/api/progress')).json()).data.extra.board).toBe(true);await page.evaluate(()=>saveProgress());await expect(page.locator('#storageStatus')).toContainText('noviji napredak');
  page.on('dialog',d=>d.accept());await page.reload();await expect(page.getByRole('button',{name:/Nastavi napredak s naloga/})).toBeVisible();await page.getByRole('button',{name:/Nastavi napredak s naloga/}).click();await expect(page.locator('#dashboardStats')).toBeVisible();
  expect(await page.evaluate(()=>extra.board)).toBe(true);expect(await page.evaluate(()=>JSON.parse(localStorage.getItem('vjeronauka-kviz-v2:account-4:journal:cloud-local')).extra.board)).toBe(false);
 });

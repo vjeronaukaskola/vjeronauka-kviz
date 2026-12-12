@@ -63,7 +63,7 @@ const VQC=(()=>{
   }
  }
  function flush(){clearTimeout(timer);if(!busy)busy=send().finally(()=>{busy=null});return busy.then(ok=>ok&&dirty()?flush():ok)}
- function schedule(){clearTimeout(timer);status('Lokalno sačuvano · čeka prenos na nalog…');timer=setTimeout(flush,300)}
+ function schedule(){clearTimeout(timer);if(blocked)return;status('Lokalno sačuvano · čeka prenos na nalog…');timer=setTimeout(flush,300)}
  function makeStore(storage,k,initial,tell,locks){notify=tell;const local=VQP.makeStore(storage,k,initial,(message,bad)=>{if(bad)tell(message,bad)},locks);return {...local,async persist(...args){const ok=await local.persist(...args);if(ok)schedule();return ok}}}
  window.addEventListener('online',()=>flush());
  setInterval(()=>{if(ready&&!blocked&&dirty())flush()},15000);
