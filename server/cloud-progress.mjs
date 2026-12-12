@@ -9,7 +9,8 @@ const VQC=(()=>{
  const work=v=>v&&(Object.keys(v.mastery||{}).length||v.last||v.extra?.history?.length||Object.keys(v.extra?.solved||{}).length||Object.values(v.lessons||{}).some(l=>l.answers?.some(a=>a!==null)||l.exerciseStates?.some(e=>e.chosen?.length)||l.clozeStates?.some(e=>e?.chosen?.some(a=>a!==null))));
  async function request(method,body){const r=await fetch('/api/progress',{method,cache:'no-store',credentials:'same-origin',signal:AbortSignal.timeout(15000),headers:{'Content-Type':'application/json','X-VQ-Request':'1'},...(body?{body:JSON.stringify(body)}:{})});if(!r.ok){const e=Error('HTTP '+r.status);e.status=r.status;throw e}return r.json()}
  const lock=fn=>navigator.locks?.request?navigator.locks.request(key,fn):fn();
- function dirty(){try{return serial(read(key))!==(read(metaKey)?.synced??'null')}catch{return true}}
+ const pending=(local,meta)=>meta&&'localRevision' in meta?(local?.revision??null)!==meta.localRevision:serial(local)!==(meta?.synced??'null');
+ function dirty(){try{return pending(read(key),read(metaKey))}catch{return true}}
  function status(message,bad=false){notify(message,bad)}
  function choose(local,remote){return new Promise(resolve=>{
   const box=document.getElementById('sessionGate');box.hidden=false;box.replaceChildren();
@@ -23,13 +24,13 @@ const VQC=(()=>{
    const local=read(key),meta=read(metaKey);revision=remote.revision;
    let useLocal=!!local&&!remote.data;
    if(local&&remote.data&&serial(local)!==serial(remote.data)){
-    const pending=meta?serial(local)!==meta.synced:work(local);
-    if(pending){useLocal=meta?.revision===remote.revision||await choose(local,remote.data)}
+    const unsent=meta?pending(local,meta):work(local);
+    if(unsent){useLocal=meta?.revision===remote.revision||await choose(local,remote.data)}
    }
    if(local&&serial(local)!==serial(remote.data))backup(local,'local');
    if(useLocal&&remote.data)backup(remote.data,'remote');
    if(!useLocal&&remote.data)localStorage.setItem(key,JSON.stringify({...remote.data,revision:crypto.randomUUID()}));
-   localStorage.setItem(metaKey,JSON.stringify({revision,synced:serial(remote.data)}));
+   localStorage.setItem(metaKey,JSON.stringify({revision,localRevision:useLocal?null:read(key)?.revision??null}));
   });ready=true;
   };return navigator.locks?.request?navigator.locks.request(key+':cloud-upload',run):run();
  }
@@ -38,7 +39,7 @@ const VQC=(()=>{
   // Separate network lock serializes tabs; the ordinary store keeps its own CAS.
   const run=async()=>{
    while(dirty()){
-    const data=clean(read(key)),meta=read(metaKey);if(!data)return true;
+    const snapshot=read(key),data=clean(snapshot),meta=read(metaKey);if(!data)return true;
     if(meta.revision!==revision){blocked=true;status('Druga kartica je promijenila nalog. Osvježi stranicu; lokalna kopija je sačuvana.',true);return false}
     status('Lokalno sačuvano · prenos na nalog…');
     let result;
@@ -51,7 +52,7 @@ const VQC=(()=>{
      }else throw e;
     }
     revision=result.revision;
-    localStorage.setItem(metaKey,JSON.stringify({revision,synced:serial(data)}));
+    localStorage.setItem(metaKey,JSON.stringify({revision,localRevision:snapshot.revision}));
    }
    status('Napredak je sačuvan na nalogu. Možeš nastaviti na drugom uređaju.');return true;
   };
