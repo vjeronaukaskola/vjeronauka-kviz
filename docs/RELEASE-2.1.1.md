@@ -55,3 +55,17 @@ Stvarni telefon, Safari i pametna tabla traže ručnu provjeru. Produkcijski tes
 | 2.5 | GitHub offline već postoji; instalabilna autentificirana Cloudflare aplikacija ostaje planirana. |
 | 3.0 | Osnova uloga i odjeljenja postoji za ovu aplikaciju; svi razredi 1–9 i šira administracija nisu završeni. |
 | 4.0 | Planirano: AI mentor i individualizacija, bez AI obrade podataka učenika u ovoj verziji. |
+
+
+## Zabilježene provjere — 12.12.2026.
+
+- Razvojni commit: 488ed3f5f25b25fc210e02618267a0c00ca941e5 na development/v2.1.1.
+- GitHub Actions test job 150768700392: **48 Node testova i 29 browser testova prošlo**.
+- Lokalni Cloudflare `wrangler deploy --dry-run`: uspješan; paket 134,39 KiB, gzip 28,30 KiB. Ova komanda nije objavila aplikaciju.
+- 43 nastavne i zajedničke datoteke (data/js/css/index/sw) bajt-po-bajt odgovaraju ZIP kopiji prije izmjena.
+- Provjera SQL izvoza testirana je na izolovanoj bazi sa 70 probnih naloga. To nije kopija produkcijskih podataka.
+- Produkcijski health endpoint vraća HTTP 200 i postojeći account-sync-v1; verzija 2.1.1 nije aktivirana.
+- Cloudflare provjera razvojne objave (build 28f26411-6ab6-4548-a3df-4f7ca0390af7) nije prošla. Detaljan zapis nije dostupan bez Cloudflare prijave; uzrok nije potvrđen. To se ne prikazuje kao uspješan produkcijski test.
+- Prvo korisničko pokretanje PowerShell skripte zatvorilo je prozor prije završene prijave. Dodan je **scripts/POKRENI-POVEZIVANJE-2.1.1.cmd** koji koristi -NoExit, a PowerShell datoteka ima UTF-8 BOM za Windows PowerShell 5.1. Korisnik treba javiti vidljivu poruku ili dovršiti prijavu.
+
+Službene upute: [Cloudflare secrets](https://developers.cloudflare.com/workers/configuration/secrets/) i [D1 CLI / izvoz](https://developers.cloudflare.com/d1/cli-commands/).

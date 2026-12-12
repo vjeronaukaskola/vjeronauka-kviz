@@ -1,4 +1,4 @@
-$ErrorActionPreference = 'Stop'
+﻿$ErrorActionPreference = 'Stop'
 $repoRoot = Split-Path -Parent $PSScriptRoot
 $workspaceRoot = Split-Path -Parent $repoRoot
 $wrangler = Join-Path $workspaceRoot 'tmp/npm-cache/_npx/32026684e21afda6/node_modules/wrangler/bin/wrangler.js'
