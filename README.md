@@ -1,3 +1,5 @@
+> **Razvoj 2.1.1:** pripremljen nastavnički panel za Cloudflare. Aktivacija čeka provjerenu kopiju baze i privatni secret; vidi [izvještaj i upute](docs/RELEASE-2.1.1.md). Ne pokretati ponovni uvoz učeničkih naloga. GitHub Pages ostaje bez nastavničkog panela.
+
 # Vjeronauka – kviz 2.1
 
 ## Cloudflare · prijava za 70 učenika

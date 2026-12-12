@@ -59,3 +59,26 @@ test('Cloud progress: sukob ne prepisuje noviji rad i obje kopije ostaju',async(
  page.on('dialog',d=>d.accept());await page.reload();await expect(page.getByRole('button',{name:/Nastavi napredak s naloga/})).toBeVisible();await page.getByRole('button',{name:/Nastavi napredak s naloga/}).click();await expect(page.locator('#dashboardStats')).toBeVisible();
  expect(await page.evaluate(()=>extra.board)).toBe(true);expect(await page.evaluate(()=>JSON.parse(localStorage.getItem('vjeronauka-kviz-v2:account-4:journal:cloud-local')).extra.board)).toBe(false);
 });
+
+test('2.1.1 nastavnik: odjeljenje, zadatak, CSV, šifra, deaktiviranje i reset bez vraćanja starog uređaja',async({browser})=>{
+ const base='https://127.0.0.1:8001',tc=await browser.newContext({ignoreHTTPSErrors:true}),sc=await browser.newContext({ignoreHTTPSErrors:true}),t=await tc.newPage(),s=await sc.newPage();const errors=[];t.on('pageerror',e=>errors.push(e.message));s.on('pageerror',e=>errors.push(e.message));
+ async function student(password='test-only-password'){await s.goto(base+'/login');await s.locator('#username').fill('ucenik02');await s.locator('#password').fill(password);await s.locator('#submitLogin').click();await expect(s.locator('#dashboardStats')).toBeVisible()}
+ try{
+ await t.goto(base+'/nastavnik');await expect(t.getByRole('heading',{name:'Prijava nastavnika'})).toBeVisible();await t.locator('#password').fill('teacher-browser-test-123');await t.locator('#submitLogin').click();await expect(t.getByRole('heading',{name:'Nastavnički panel'})).toBeVisible();await expect(t.locator('#students tr')).toHaveCount(70);
+ await t.locator('#className').fill('VIII-1');await t.locator('#newClass button').click();await expect(t.locator('#filterClass')).toContainText('VIII-1');
+ const row=t.locator('#students tr').filter({has:t.getByText('ucenik02',{exact:true})});await row.locator('select').selectOption({label:'VIII-1'});await expect(row.locator('select')).not.toHaveValue('');
+ await t.locator('#assignmentTitle').fill('Dopuni prvu lekciju');await t.locator('#assignmentKind').selectOption('cloze');await t.locator('#assignmentTarget').selectOption({label:'Odjeljenje VIII-1'});await t.locator('#assignmentForm button').click();await expect(t.locator('#assignments')).toContainText('Dopuni prvu lekciju');
+ await student();expect((await sc.request.get(base+'/api/admin/overview')).status()).toBe(403);await expect(s.locator('#storageStatus')).toContainText('sačuvan na nalogu');await s.getByRole('link',{name:/Dopuni prvu lekciju/}).click();await expect(s).toHaveURL(/zadatak=cloze/);await expect(s.locator('#dashboardStats')).toBeVisible();await s.locator('#resume').click();await expect(s.locator('#cloze')).toBeVisible();
+ await s.evaluate(()=>{mastery[lessons[0].questions[0].id]=true;return saveProgress()});await expect(s.locator('#storageStatus')).toContainText('sačuvan na nalogu');
+ await t.locator('#filterStudent').selectOption('2');await t.locator('#filters button:not([type=button])').click();await expect(t.locator('#results tr')).toHaveCount(34);
+ const download=t.waitForEvent('download');await t.locator('#export').click();expect((await download).suggestedFilename()).toBe('vjeronauka-rezultati.csv');
+ await row.getByRole('button',{name:'Promijeni šifru'}).click();await t.locator('#newPassword').fill('a-new-test-password-123');await t.locator('#passwordForm button:not([type=button])').click();await expect(t.locator('#passwordDialog')).not.toBeVisible();
+ await student('a-new-test-password-123');await expect(s.locator('#dashboardStats')).toContainText('1 / 1433');
+ t.on('dialog',d=>d.accept());await row.getByRole('button',{name:'Deaktiviraj',exact:true}).click();await expect(row).toContainText('Neaktivan');expect((await sc.request.get(base+'/api/progress')).status()).toBe(401);await row.getByRole('button',{name:'Aktiviraj',exact:true}).click();await expect(row).toContainText('Aktivan');
+ await row.getByRole('button',{name:'Resetuj napredak'}).click();await t.locator('#resetConfirm').fill('RESET ucenik02');await t.locator('#resetForm button:not([type=button])').click();await expect(t.locator('#resetDialog')).not.toBeVisible();
+ await student('a-new-test-password-123');await expect(s.locator('#dashboardStats')).toContainText('0 / 1433');await expect(s.locator('#storageStatus')).toContainText('sačuvan na nalogu');
+ await t.locator('#auditRefresh').click();await expect(t.locator('#audit')).toContainText('student_reset');await expect(t.locator('#audit')).toContainText('student_password');await expect(t.locator('#audit')).not.toContainText('a-new-test-password');
+ await t.setViewportSize({width:390,height:844});expect(await t.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBe(true);expect(errors).toEqual([]);
+ await t.locator('#teacherOut').click();await expect(t.getByRole('heading',{name:'Prijava nastavnika'})).toBeVisible();expect((await tc.request.get(base+'/api/admin/overview')).status()).toBe(403);
+ }finally{await tc.close();await sc.close()}
+});

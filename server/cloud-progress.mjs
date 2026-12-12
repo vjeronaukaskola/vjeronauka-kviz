@@ -1,7 +1,7 @@
 export const cloudScript=String.raw`
 const VQC=(()=>{
  const key=VQS.storageKey,metaKey=key+':cloud';
- let revision=0,notify=()=>{},timer,busy=null,blocked=false,ready=false;
+ let revision=0,resetEpoch=0,notify=()=>{},timer,busy=null,blocked=false,ready=false;
  const read=k=>{const raw=localStorage.getItem(k);return raw?JSON.parse(raw):null};
  const clean=v=>{if(!v)return null;const copy={...v};delete copy.revision;return copy};
  const serial=v=>JSON.stringify(clean(v));
@@ -21,16 +21,16 @@ const VQC=(()=>{
   const run=async()=>{
   const remote=await request('GET');
   await lock(async()=>{
-   const local=read(key),meta=read(metaKey);revision=remote.revision;
-   let useLocal=!!local&&!remote.data;
-   if(local&&remote.data&&serial(local)!==serial(remote.data)){
+   const local=read(key),meta=read(metaKey);revision=remote.revision;resetEpoch=remote.resetEpoch||0;const reset=resetEpoch>(meta?.resetEpoch||0);
+   let useLocal=!!local&&!remote.data&&!reset;
+   if(!reset&&local&&remote.data&&serial(local)!==serial(remote.data)){
     const unsent=meta?pending(local,meta):work(local);
     if(unsent){useLocal=meta?.revision===remote.revision||await choose(local,remote.data)}
    }
    if(local&&serial(local)!==serial(remote.data))backup(local,'local');
    if(useLocal&&remote.data)backup(remote.data,'remote');
    if(!useLocal&&remote.data)localStorage.setItem(key,JSON.stringify({...remote.data,revision:crypto.randomUUID()}));
-   localStorage.setItem(metaKey,JSON.stringify({revision,localRevision:useLocal?null:read(key)?.revision??null}));
+   localStorage.setItem(metaKey,JSON.stringify({revision,resetEpoch,localRevision:useLocal?null:read(key)?.revision??null}));
   });ready=true;
   };return navigator.locks?.request?navigator.locks.request(key+':cloud-upload',run):run();
  }
@@ -43,7 +43,7 @@ const VQC=(()=>{
     if(meta.revision!==revision){blocked=true;status('Druga kartica je promijenila nalog. Osvježi stranicu; lokalna kopija je sačuvana.',true);return false}
     status('Lokalno sačuvano · prenos na nalog…');
     let result;
-    try{result=await request('PUT',{revision,data})}catch(e){
+    try{result=await request('PUT',{revision,resetEpoch,data})}catch(e){
      if(e.status===409){
       // A response may have been lost after a successful write.
       const current=await request('GET');
@@ -52,7 +52,7 @@ const VQC=(()=>{
      }else throw e;
     }
     revision=result.revision;
-    localStorage.setItem(metaKey,JSON.stringify({revision,localRevision:snapshot.revision}));
+    localStorage.setItem(metaKey,JSON.stringify({revision,resetEpoch,localRevision:snapshot.revision}));
    }
    status('Napredak je sačuvan na nalogu. Možeš nastaviti na drugom uređaju.');return true;
   };

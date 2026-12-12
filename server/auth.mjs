@@ -39,7 +39,7 @@ export async function login(req,db){
   db.prepare('UPDATE quiz_users SET attempts=0,window_start=0 WHERE id=?').bind(user.id),
   db.prepare('INSERT INTO quiz_sessions(user_id,token_hash,expires_at) VALUES(?,?,?) ON CONFLICT(user_id) DO UPDATE SET token_hash=excluded.token_hash,expires_at=excluded.expires_at').bind(user.id,await digest(token),now+HOURS*3600000)
  ]);
- return json({ok:true},200,{'Set-Cookie':cookie(token)});
+ return json({ok:true,id:user.id,role:'student'},200,{'Set-Cookie':cookie(token)});
 }
 export async function logout(req,db){
  if(!sameOrigin(req))return json({error:'Zahtjev nije dozvoljen.'},403);

@@ -1,4 +1,4 @@
-name: Provjera kviza 2.1
+name: Provjera kviza 2.1.1
 on:
   push:
     branches: ['main', 'development/**']
@@ -11,7 +11,7 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
-      - run: node --check js/core.js && node --check js/app.js && node --check js/progress.js && node --check sw.js && for f in data/*.js; do node --check "$f" || exit 1; done
+      - run: node --check js/core.js && node --check js/app.js && node --check js/progress.js && node --check sw.js && for f in data/*.js server/*.mjs; do node --check "$f" || exit 1; done
       - run: node --test tests/*.test.js
 
       - run: npm install --no-save --no-package-lock @playwright/test@1.51.1 selfsigned@5.5.0

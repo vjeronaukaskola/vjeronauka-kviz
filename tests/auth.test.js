@@ -1,7 +1,7 @@
 const test=require('node:test'),assert=require('node:assert/strict'),fs=require('node:fs'),path=require('node:path'),vm=require('node:vm');
 const {DatabaseSync}=require('node:sqlite');
 const root=path.resolve(__dirname,'..'),origin='https://quiz.example';
-function database(){const sql=new DatabaseSync(':memory:');sql.exec(fs.readFileSync(path.join(root,'server/schema.sql'),'utf8'));return {sql,prepare(query){let values=[];return {bind(...v){values=v;return this},async first(){return sql.prepare(query).get(...values)||null},async run(){return sql.prepare(query).run(...values)}}},async batch(statements){sql.exec('BEGIN');try{const out=[];for(const s of statements)out.push(await s.run());sql.exec('COMMIT');return out}catch(e){sql.exec('ROLLBACK');throw e}}}}
+function database(){const sql=new DatabaseSync(':memory:');sql.exec(fs.readFileSync(path.join(root,'server/schema.sql'),'utf8'));return {sql,prepare(query){let values=[];return {bind(...v){values=v;return this},async first(){return sql.prepare(query).get(...values)||null},async all(){return {results:sql.prepare(query).all(...values)}},async run(){return sql.prepare(query).run(...values)}}},async batch(statements){sql.exec('BEGIN');try{const out=[];for(const s of statements)out.push(await s.run());sql.exec('COMMIT');return out}catch(e){sql.exec('ROLLBACK');throw e}}}}
 async function setup(){const auth=await import('../server/auth.mjs'),DB=database();for(const id of [1,2])DB.sql.prepare('INSERT INTO quiz_users(id,username,salt,password_hash) VALUES(?,?,?,?)').run(id,'ucenik0'+id,'test-salt-'+id,await auth.passwordHash('test-password-'+id,'test-salt-'+id));return {auth,DB}}
 const req=(p,body,token,headers={})=>new Request(origin+p,{method:body===undefined?'GET':'POST',headers:{Origin:origin,'Content-Type':'application/json','X-VQ-Request':'1',...(token?{Cookie:token}:{}),...headers},...(body===undefined?{}:{body:JSON.stringify(body)})});
 const enter=(auth,DB,id=1)=>auth.login(req('/api/login',{username:'ucenik0'+id,password:'test-password-'+id}),DB);
@@ -69,5 +69,68 @@ test('Cloud progress: migration, identity, CAS, revoked sessions, validation and
  // A session revoked between authentication and SQL cannot update data.
  const {progress}=await import('../server/progress.mjs');const user=await auth.session(req('/',undefined,fresh),DB);DB.sql.exec('DELETE FROM quiz_sessions');assert.equal((await progress(put(fresh,2),DB,user)).status,409);
  assert.equal(DB.sql.prepare('SELECT revision FROM quiz_progress WHERE user_id=1').get().revision,2);
+ }finally{DB.sql.close()}
+});
+
+test('2.1.1: teacher roles, 70 unchanged accounts, classes, assignments, CSV, audit and reset safety',async()=>{
+ const {auth,DB}=await setup(),w=(await import('../server/auth-worker.mjs')).default;
+ for(let id=3;id<=70;id++)DB.sql.prepare('INSERT INTO quiz_users(id,username,salt,password_hash) VALUES(?,?,?,?)').run(id,'ucenik'+String(id).padStart(2,'0'),'existing-salt-'+id,'existing-hash-'+id);
+ const original=DB.sql.prepare('SELECT id,username,salt,password_hash,active FROM quiz_users ORDER BY id').all();
+ const salt='a'.repeat(32),env={DB,TEACHER_CREDENTIAL:JSON.stringify({salt,hash:await auth.passwordHash('teacher-test-password-123',salt)})};
+ const send=(p,body,token)=>w.fetch(req(p,body,token),env);
+ try{
+ const student=(await enter(auth,DB)).headers.get('set-cookie');
+ assert.equal((await send('/api/admin/overview',undefined,student)).status,403);assert.equal((await send('/api/admin/student',{id:2,action:'active',active:false},student)).status,403);assert.equal(DB.sql.prepare('SELECT active FROM quiz_users WHERE id=2').get().active,1);assert.equal((await send('/js/teacher.js',undefined,student)).status,403);
+ const login=await send('/api/teacher/login',{username:'nastavnik',password:'teacher-test-password-123'});assert.equal(login.status,200);const teacher=login.headers.get('set-cookie');assert.match(teacher,/__Host-vq-teacher=.*Secure; HttpOnly; SameSite=Strict/);
+ const view=await (await send('/api/admin/overview',undefined,teacher)).json();assert.equal(view.users.length,70);assert.equal(view.lessons.length,34);assert.equal(view.role,'teacher');assert.ok(!JSON.stringify(view).includes('password_hash'));
+ assert.deepEqual(DB.sql.prepare('SELECT id,username,salt,password_hash,active FROM quiz_users ORDER BY id').all(),original);
+ assert.equal((await send('/api/progress',undefined,teacher)).status,401);
+ assert.equal((await w.fetch(req('/api/admin/classes',{name:'VIII-1'},teacher,{Origin:'https://evil.example'}),env)).status,403);
+ const group=await (await send('/api/admin/classes',{name:'VIII-1'},teacher)).json();assert.ok(group.id);
+ assert.equal((await send('/api/admin/membership',{id:1,classId:group.id},teacher)).status,200);
+ const task=await (await send('/api/admin/assignments',{title:'Ponovi lekciju',lessonId:view.lessons[0].id,kind:'cloze',classId:group.id},teacher)).json();assert.ok(task.id);
+ assert.equal((await (await send('/api/assignments',undefined,student)).json()).items.length,1);
+ const student2=(await enter(auth,DB,2)).headers.get('set-cookie');assert.equal((await (await send('/api/assignments',undefined,student2)).json()).items.length,0);
+ const progress={version:2,lessons:{[view.lessons[0].id]:{answers:[1]}},mastery:{},extra:{history:[]}};
+ const put=new Request(origin+'/api/progress',{method:'PUT',headers:{Origin:origin,'X-VQ-Request':'1','Content-Type':'application/json',Cookie:student},body:JSON.stringify({revision:0,data:progress})});assert.equal((await w.fetch(put,env)).status,200);
+ const filtered=await (await send('/api/admin/results?student=1&class='+group.id+'&lesson='+view.lessons[0].id,undefined,teacher)).json();assert.equal(filtered.rows.length,1);assert.equal(filtered.rows[0].wrong,0);assert.equal(filtered.rows[0].unanswered,filtered.rows[0].total);
+ const exportCSV=await send('/api/admin/results.csv?student=1&lesson='+view.lessons[0].id,undefined,teacher);assert.equal(exportCSV.status,200);assert.match(exportCSV.headers.get('content-type'),/text\/csv/);assert.match(await exportCSV.text(),/ucenik01/);
+ assert.equal((await send('/api/admin/student',{id:1,action:'reset',confirm:'yes'},teacher)).status,400);
+ assert.equal((await send('/api/admin/student',{id:1,action:'reset',confirm:'RESET ucenik01'},teacher)).status,200);
+ assert.equal(DB.sql.prepare('SELECT count(*) AS n FROM quiz_reset_backups').get().n,1);assert.equal(await auth.session(req('/',undefined,student),DB),null);
+ const fresh=(await enter(auth,DB)).headers.get('set-cookie'),reset=await (await send('/api/progress',undefined,fresh)).json();assert.equal(reset.resetEpoch,1);assert.deepEqual(reset.data.mastery,{});
+ const stale=new Request(origin+'/api/progress',{method:'PUT',headers:{Origin:origin,'X-VQ-Request':'1','Content-Type':'application/json',Cookie:fresh},body:JSON.stringify({revision:reset.revision,resetEpoch:0,data:progress})});assert.equal((await w.fetch(stale,env)).status,409);
+ assert.equal((await send('/api/admin/student',{id:2,action:'password',password:'new-strong-password-123'},teacher)).status,200);assert.equal(await auth.session(req('/',undefined,student2),DB),null);assert.equal((await enter(auth,DB,2)).status,401);
+ assert.equal((await send('/api/login',{username:'ucenik02',password:'new-strong-password-123'})).status,200);
+ assert.equal((await send('/api/admin/student',{id:2,action:'active',active:false},teacher)).status,200);assert.equal((await send('/api/login',{username:'ucenik02',password:'new-strong-password-123'})).status,401);
+ assert.equal((await send('/api/admin/student',{id:2,action:'active',active:true},teacher)).status,200);
+ const audit=await (await send('/api/admin/audit',undefined,teacher)).json();assert.ok(audit.items.some(a=>a.action==='student_reset'));assert.ok(audit.items.some(a=>a.action==='student_password'));assert.ok(!JSON.stringify(audit).includes('new-strong-password'));
+ const otherEnv={...env,TEACHER_CREDENTIAL:JSON.stringify({salt,hash:'b'.repeat(64)})};assert.equal((await w.fetch(req('/api/admin/overview',undefined,teacher),otherEnv)).status,403);
+ assert.equal((await send('/api/teacher/logout',{},teacher)).status,200);assert.equal((await send('/api/admin/overview',undefined,teacher)).status,403);
+ }finally{DB.sql.close()}
+});
+
+test('2.1.1: teacher rate limit, missing secret, date filters, best result and CSV formula protection',async()=>{
+ const {auth,DB}=await setup(),w=(await import('../server/auth-worker.mjs')).default;const salt='c'.repeat(32),env={DB,TEACHER_CREDENTIAL:JSON.stringify({salt,hash:await auth.passwordHash('strong-test-password',salt)})};
+ try{
+ assert.equal((await w.fetch(req('/api/teacher/login',{username:'nastavnik',password:'x'}),{DB})).status,503);
+ for(let i=0;i<5;i++)assert.equal((await w.fetch(req('/api/teacher/login',{username:'nastavnik',password:'x'}),env)).status,401);
+ assert.equal((await w.fetch(req('/api/teacher/login',{username:'nastavnik',password:'strong-test-password'}),env)).status,429);
+ const {report,csv}=await import('../server/admin-api.mjs'),{catalog}=await import('../server/catalog.mjs'),l=catalog[0],time=Date.parse('2026-12-12T10:00:00Z');
+ const data={mastery:{[l.questions[0]]:true,[l.questions[1]]:false},extra:{history:[{id:'1',lessonId:l.id,kind:'standard',total:l.questions.length,checked:l.questions.length,correct:10,date:'2026-12-12T10:00:00Z'}]}};
+ const run=p=>report([{id:1,username:'ucenik01'}],[{user_id:1,payload:JSON.stringify(data),updated_at:time}],[],new URLSearchParams(p));
+ const now=run({lesson:l.id,from:'2026-12-12T00:00:00Z',to:'2026-12-12T23:59:59Z'});assert.equal(now.rows[0].correct,1);assert.equal(now.rows[0].wrong,1);assert.equal(now.rows[0].unanswered,l.questions.length-2);assert.equal(now.rows[0].best,10);assert.equal(now.history.length,1);
+ assert.equal(run({from:'2026-12-13'}).rows.length,0);assert.throws(()=>run({from:'bad'}));assert.match(csv([['=SUM(1,2)','+command','@x','normal']]),/"'=SUM/);
+ }finally{DB.sql.close()}
+});
+
+test('2.1.1: switching roles on a shared browser revokes the previous role session',async()=>{
+ const {auth,DB}=await setup(),w=(await import('../server/auth-worker.mjs')).default,salt='e'.repeat(32),env={DB,TEACHER_CREDENTIAL:JSON.stringify({salt,hash:await auth.passwordHash('teacher-test-password-123',salt)})};
+ try{
+ const student=(await enter(auth,DB)).headers.get('set-cookie');
+ const teacherLogin=await w.fetch(req('/api/teacher/login',{username:'nastavnik',password:'teacher-test-password-123'},student),env);assert.equal(teacherLogin.status,200);const teacher=teacherLogin.headers.getSetCookie()[0];
+ assert.equal(await auth.session(req('/',undefined,student),DB),null);assert.equal(teacherLogin.headers.getSetCookie().length,2);
+ const studentLogin=await w.fetch(req('/api/login',{username:'ucenik01',password:'test-password-1'},teacher),env);assert.equal(studentLogin.status,200);assert.equal(studentLogin.headers.getSetCookie().length,2);
+ assert.equal((await w.fetch(req('/api/admin/overview',undefined,teacher),env)).status,403);
  }finally{DB.sql.close()}
 });

@@ -6,3 +6,7 @@ __pycache__/
 .cloudflare-public/
 .wrangler/
 Screenshot_*.png
+.dev.vars*
+.env*
+private/
+backups/
