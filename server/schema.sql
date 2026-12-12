@@ -18,3 +18,8 @@ CREATE TABLE IF NOT EXISTS quiz_login_limit (
   window_start INTEGER NOT NULL DEFAULT 0
 );
 INSERT OR IGNORE INTO quiz_login_limit(id) VALUES (1);
+
+CREATE TABLE IF NOT EXISTS quiz_progress (
+ user_id INTEGER PRIMARY KEY REFERENCES quiz_users(id),
+ revision INTEGER NOT NULL, payload TEXT NOT NULL, updated_at INTEGER NOT NULL
+);

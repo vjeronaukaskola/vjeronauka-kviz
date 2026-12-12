@@ -46,3 +46,28 @@ test('Auth Worker: sadržaj zaštićen, nema javne registracije i stari keš se 
  const loginCode=await (await w.fetch(req('/auth/login.js'),env)).text();new vm.Script(loginCode);
  }finally{DB.sql.close()}
 });
+
+test('Cloud progress: migration, identity, CAS, revoked sessions, validation and no-store',async()=>{
+ const {auth,DB}=await setup(),w=(await import('../server/auth-worker.mjs')).default;
+ const env={DB},data={version:2,lessons:{lesson:{answers:[1]}},mastery:{q:true},extra:{history:[]},last:{lessonId:'lesson',screen:'quiz'}};
+ const put=(token,revision,value=data,headers={})=>new Request(origin+'/api/progress',{method:'PUT',headers:{Origin:origin,'X-VQ-Request':'1','Content-Type':'application/json',Cookie:token,...headers},body:JSON.stringify({revision,data:value})});
+ try{
+ DB.sql.exec('DROP TABLE quiz_progress');
+ assert.equal((await w.fetch(req('/api/progress'),env)).status,401);
+ const a=(await enter(auth,DB)).headers.get('set-cookie'),b=(await enter(auth,DB,2)).headers.get('set-cookie');
+ assert.equal((await (await w.fetch(req('/api/progress',undefined,a),env)).json()).data,null);
+ assert.equal((await w.fetch(put(a,9),env)).status,409);
+ assert.equal((await w.fetch(put(a,0,data,{Origin:'https://evil.example'}),env)).status,403);
+ assert.equal((await w.fetch(put(a,0,{version:2}),env)).status,400);
+ assert.equal((await w.fetch(put(a,0,{...data,large:'x'.repeat(1500000)}),env)).status,413);
+ const first=await w.fetch(put(a,0),env);assert.equal(first.status,200);assert.equal((await first.json()).revision,1);
+ assert.equal((await (await w.fetch(req('/api/progress',undefined,b),env)).json()).data,null);
+ const competing=await Promise.all([w.fetch(put(a,1,{...data,mastery:{q:false}}),env),w.fetch(put(a,1,{...data,mastery:{q:true,q2:true}}),env)]);assert.deepEqual(competing.map(r=>r.status).sort(),[200,409]);
+ assert.equal((await w.fetch(put(a,0),env)).status,409);
+ const fresh=(await enter(auth,DB)).headers.get('set-cookie');assert.equal((await w.fetch(put(a,2),env)).status,401);
+ const get=await w.fetch(req('/api/progress',undefined,fresh),env);assert.equal(get.headers.get('cache-control'),'no-store');assert.equal((await get.json()).revision,2);
+ // A session revoked between authentication and SQL cannot update data.
+ const {progress}=await import('../server/progress.mjs');const user=await auth.session(req('/',undefined,fresh),DB);DB.sql.exec('DELETE FROM quiz_sessions');assert.equal((await progress(put(fresh,2),DB,user)).status,409);
+ assert.equal(DB.sql.prepare('SELECT revision FROM quiz_progress WHERE user_id=1').get().revision,2);
+ }finally{DB.sql.close()}
+});

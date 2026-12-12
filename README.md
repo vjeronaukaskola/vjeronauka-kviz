@@ -6,9 +6,9 @@ Nakon nastavnikove potvrde da je u D1 bazu uvezeno 70 naloga, konfiguracija akti
 
 Nalozi su `ucenik01`–`ucenik70`, bez javne registracije, imena učenika, e-mailova ili pohrane IP adresa. `scripts/provision-students.mjs` jednokratno generira nasumične lozinke sa 128 bita entropije, zasebne soli i PBKDF2-SHA256 otiske (100.000 iteracija). Privatni CSV i SQL ostaju izvan repozitorija u `../output/privatni-nalozi`; ne objavljivati ih. Generator odbija prepisati postojeće datoteke, a SQL koristi `INSERT OR IGNORE`.
 
-Sesija koristi Secure/HttpOnly/SameSite=Strict cookie i nasumični token čiji se samo SHA-256 otisak pohranjuje, traje 8 sati i dopušta jednu aktivnu sesiju po nalogu. Nova prijava opoziva staru; odjava opoziva token na serveru. POST zahtijeva isti Origin i poseban zaglavni ključ. Ograničenja prijava: 5 pokušaja u 15 minuta po nalogu i 100 u minuti globalno. Lozinke se ne zapisuju u logove.
+Sesija koristi Secure/HttpOnly/SameSite=Strict cookie i nasumični token čiji se samo SHA-256 otisak pohranjuje, traje 8 sati i dopušta jednu aktivnu sesiju po nalogu. Nova prijava opoziva staru; odjava opoziva token na serveru. POST/PUT zahtijeva isti Origin i poseban zaglavni ključ. Ograničenja prijava: 5 pokušaja u 15 minuta po nalogu i 100 u minuti globalno. Lozinke se ne zapisuju u logove.
 
-Napredak ostaje lokalni, odvojen po identifikatoru naloga i pregledniku. Za drugi uređaj koristiti izvoz/uvoz; nema automatske sinhronizacije rezultata. Raniji anonimni napredak se ne briše niti automatski pripisuje učeniku. Cloudflare prijava zahtijeva internet i povlači stari service-worker keš na toj domeni.
+Od 12.12.2026. Cloudflare čuva napredak u D1 uz identifikator prijavljenog naloga i automatski ga učitava na drugom uređaju. Lokalna kopija ostaje kao zaštita pri prekidu veze. Raniji anonimni napredak se ne briše niti automatski pripisuje učeniku. Cloudflare prijava zahtijeva internet i povlači stari service-worker keš na toj domeni.
 
 **Ograničenje vrijedi za Cloudflare link.** Postojeći GitHub Pages i javni izvorni kod ostaju dostupni; GitHub Pages zadržava offline rad i ranije lokalne profile. Zatvaranje javne kopije zasebna je odluka nastavnika. Već preuzeti sadržaj nije moguće opozvati. Opisi starih faza ispod odnose se na GitHub Pages aplikaciju.
 
@@ -198,3 +198,14 @@ Generator: `python scripts/build_lesson30.py`. Ukupno **30 lekcija, 1200 pitanja
 Dodane su pregledne tabele objekata i dova. Broj godina rada medrese i riječ „danas” prate vrijeme izdanja, a ne aktuelno stanje. Ne provjerava se promjenjivi broj godina niti redoslijed građevinskih dijelova za koji nije vidljiv potreban predložak. Transkripcije dova i prijevodi ostaju prema udžbeniku, uz izvorna velika slova.
 
 Generatori: `python scripts/build_lesson31.py` i `python scripts/build_lesson32.py`. Ukupno **32 lekcije, 1292 pitanja, 477 slaganja, 477 dopunjavanja, 2278 trajnih ID-eva**. Prethodnih 30 lekcija ostaje identično, provjereno otiscima datoteka. Format napretka i postojeće funkcije nisu mijenjani. Provjere pokrivaju sadržaj, izvore, dopune od 2–15 riječi, brojčani izbor zadataka, bodovanje, mobilni viewport, offline nastavak i odvojene učenike. Fizički telefon i pametna tabla nisu zasebno testirani.
+
+
+## Cloudflare: napredak uz nalog · 12.12.2026.
+
+- `server/progress.mjs`: autentificirani GET/PUT `/api/progress`, identitet isključivo iz sesije, revizije i atomski compare-and-swap uz ponovnu provjeru sesije. Konflikt vraća 409; starija sesija ne može prepisati noviji rad. JSON ima ograničenje 1.500.000 bajtova. Nema IP identifikacije, novih naloga niti promjene lozinki.
+- `quiz_progress` se stvara automatski i bez brisanja postojeće baze. Ne treba ponovo uvoziti 70 naloga. Čuva se cijeli format 2: odgovori, provjere, redoslijed nasumičnog pokušaja, vježbe, historija, posljednji zadatak i postavke table.
+- `server/cloud-progress.mjs`: učitavanje prije pokretanja kviza, lokalna sigurnosna kopija, red slanja, ponovni pokušaj nakon prekida veze i izgubljenog odgovora, zaštita više kartica i obavijest prije zatvaranja nesinhroniziranog rada. Odjava čeka potvrdu slanja. Nema obećanja prijenosa bez interneta: pri grešci se jasno prikazuje da je kopija samo lokalna.
+- Raniji lokalni rad: jednom otvoriti svaki nalog na izvornom uređaju i pregledniku na Cloudflare adresi te sačekati poruku **Napredak je sačuvan na nalogu**. Zatim isti nalog nastavlja na drugom uređaju. Podaci iz drugog preglednika, privatne sesije ili GitHub domene nisu automatski dostupni Cloudflareu.
+- Ako postoje različite nesinhronizirane kopije, korisnik bira koju nastavlja. Obje se prethodno čuvaju među lokalnim rezervnim kopijama; rezultat se ne spaja naslijepo. Prazan novi uređaj prvo učitava server. Brisanje napretka sada se na Cloudflareu izričito odnosi na nalog, a ne samo preglednik.
+- GitHub Pages zadržava postojeće lokalne profile, offline rad i ne šalje odgovore. Izmjene su u Worker sloju, bez promjene `index.html`, nastavnih podataka, ID-eva ili zajedničke logike kviza.
+- Automatske provjere: izolacija naloga, CAS konflikt, opozvana sesija, CSRF, veličina i format zahtjeva; migracija lokalnog rada; dva nezavisna preglednika, nasumičan pokušaj, prekid interneta, ponovna prijava, izgubljena potvrda i izbor kopije. Mobilni prikaz provjerava se emulacijom; stvarni telefon/Safari i pametna tabla još zahtijevaju ručnu provjeru.

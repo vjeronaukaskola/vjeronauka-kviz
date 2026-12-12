@@ -19,3 +19,43 @@ test('Cloudflare prijava: lozinka, odjava, zaštita i zaseban napredak',async({p
  await page.setViewportSize({width:390,height:844});expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBe(true);
  expect(errors).toEqual([]);
 });
+
+test('Cloud progress: stari lokalni rad, novi uređaj, nastavak, offline i izgubljen odgovor',async({browser})=>{
+ const base='https://127.0.0.1:8001',a=await browser.newContext({ignoreHTTPSErrors:true}),b=await browser.newContext({ignoreHTTPSErrors:true});
+ const p=await a.newPage(),q=await b.newPage(),errors=[];p.on('pageerror',e=>errors.push(e.message));q.on('pageerror',e=>errors.push(e.message));
+ async function login(page,user){await page.goto(base+'/login');await page.locator('#username').fill(user);await page.locator('#password').fill('test-only-password');await page.locator('#submitLogin').click();await expect(page.locator('#dashboardStats')).toBeVisible();await expect(page.locator('#storageStatus')).toContainText('sačuvan na nalogu')}
+ try{
+ // Obtain a full supported snapshot, then emulate the old account-scoped store.
+ await login(p,'ucenik04');await p.locator('#resume').click();
+ await p.evaluate(()=>{Object.assign(state(),VQ.createAttempt(lesson(),'random'));state().position=3;state().answers[3]=quizQuestions()[3].correct;state().checked[3]=true;VQ.record(lesson(),state(),mastery,3);extra.solved[lesson().exercises[0].clozeId]=true;const ex=state().exerciseStates[0];ex.chosen.push(ex.bank.shift());const cl=currentCloze();cl.chosen[0]=0;cl.answers[0]=cl.choices[0];extra.history.push({id:'legacy-history',lessonId:lesson().id,kind:'standard',total:lesson().questions.length,checked:lesson().questions.length,correct:5,date:'2026-12-10T12:00:00Z'});return saveProgress()});
+ const legacy=await p.evaluate(()=>payload());await expect(p.locator('#storageStatus')).toContainText('sačuvan na nalogu');
+ await p.locator('#signOut').click();await expect(p.locator('#username')).toBeVisible();
+ await p.evaluate(v=>localStorage.setItem('vjeronauka-kviz-v2:account-3',JSON.stringify({...v,revision:'legacy'})),legacy);
+ await login(p,'ucenik03');await expect(p.locator('#dashboardStats')).toContainText('1 / 1433');
+ const remote=await (await a.request.get(base+'/api/progress')).json();expect(remote.data.mastery).toEqual(legacy.mastery);expect(remote.data.extra.solved).toEqual(legacy.extra.solved);
+ // Completely separate browser storage, same account, no import/export.
+ await login(q,'ucenik03');await expect(q.locator('#dashboardStats')).toContainText('1 / 1433');await q.locator('#resume').click();
+ expect(await q.evaluate(()=>state().order)).toEqual(Object.values(legacy.lessons)[0].order);expect(await q.evaluate(()=>state().position)).toBe(3);expect(await q.evaluate(()=>state().exerciseStates)).toEqual(Object.values(legacy.lessons)[0].exerciseStates);expect(await q.evaluate(()=>state().clozeStates)).toEqual(Object.values(legacy.lessons)[0].clozeStates);expect(await q.evaluate(()=>extra.history)).toEqual(legacy.extra.history);
+ await expect(q.locator('#storageStatus')).toContainText('sačuvan na nalogu');
+ await b.setOffline(true);await q.evaluate(()=>{state().position=4;state().answers[4]=quizQuestions()[4].correct;state().checked[4]=true;VQ.record(lesson(),state(),mastery,4);return saveProgress()});
+ await expect(q.locator('#storageStatus')).toContainText('još nije prenesen');
+ await b.setOffline(false);await expect(q.locator('#storageStatus')).toContainText('sačuvan na nalogu');
+ expect(Object.keys((await (await b.request.get(base+'/api/progress')).json()).data.mastery)).toHaveLength(2);
+ // Server saves, connection drops before acknowledgement; retry must reconcile.
+ let drop=true;await q.route('**/api/progress',async route=>{if(drop&&route.request().method()==='PUT'){drop=false;await route.fetch();await route.abort()}else await route.continue()});
+ await q.evaluate(()=>{state().position=5;return saveProgress()});await expect(q.locator('#storageStatus')).toContainText('još nije prenesen');
+ await q.evaluate(()=>VQC.flush());await expect(q.locator('#storageStatus')).toContainText('sačuvan na nalogu');await q.unroute('**/api/progress');
+ await q.reload();await expect(q.locator('#dashboardStats')).toContainText('2 / 1433');await q.locator('#resume').click();expect(await q.evaluate(()=>state().position)).toBe(5);
+ expect(errors).toEqual([]);
+ }finally{await a.close();await b.close()}
+});
+
+test('Cloud progress: sukob ne prepisuje noviji rad i obje kopije ostaju',async({page,context})=>{
+ const base='https://127.0.0.1:8001';await page.goto(base+'/login');await page.locator('#username').fill('ucenik04');await page.locator('#password').fill('test-only-password');await page.locator('#submitLogin').click();await expect(page.locator('#dashboardStats')).toBeVisible();await expect(page.locator('#storageStatus')).toContainText('sačuvan na nalogu');
+ const prior=await (await context.request.get(base+'/api/progress')).json();const newer=structuredClone(prior.data);newer.extra.board=true;
+ expect((await context.request.put(base+'/api/progress',{headers:{Origin:base,'X-VQ-Request':'1'},data:{revision:prior.revision,data:newer}})).status()).toBe(200);
+ await page.evaluate(()=>{extra.board=false;last={lessonId:lessons[1].id,screen:'quiz'};return saveProgress()});await expect(page.locator('#storageStatus')).toContainText('noviji napredak');
+ expect((await (await context.request.get(base+'/api/progress')).json()).data.extra.board).toBe(true);
+ page.on('dialog',d=>d.accept());await page.reload();await expect(page.getByRole('button',{name:/Nastavi napredak s naloga/})).toBeVisible();await page.getByRole('button',{name:/Nastavi napredak s naloga/}).click();await expect(page.locator('#dashboardStats')).toBeVisible();
+ expect(await page.evaluate(()=>extra.board)).toBe(true);expect(await page.evaluate(()=>JSON.parse(localStorage.getItem('vjeronauka-kviz-v2:account-4:journal:cloud-local')).extra.board)).toBe(false);
+});

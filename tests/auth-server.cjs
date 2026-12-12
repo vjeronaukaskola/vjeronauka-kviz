@@ -6,7 +6,7 @@ sql.exec(fs.readFileSync(path.join(root,'server/schema.sql'),'utf8'));
 const DB={prepare(query){let values=[];return {bind(...v){values=v;return this},async first(){return sql.prepare(query).get(...values)||null},async run(){return sql.prepare(query).run(...values)}}},async batch(stmts){sql.exec('BEGIN');try{for(const s of stmts)await s.run();sql.exec('COMMIT')}catch(e){sql.exec('ROLLBACK');throw e}}};
 (async()=>{
  const {passwordHash}=await import('../server/auth.mjs'),worker=(await import('../server/auth-worker.mjs')).default;
- for(const id of [1,2])sql.prepare('INSERT INTO quiz_users(id,username,salt,password_hash) VALUES(?,?,?,?)').run(id,'ucenik0'+id,'browser-test',await passwordHash('test-only-password','browser-test'));
+ for(const id of [1,2,3,4])sql.prepare('INSERT INTO quiz_users(id,username,salt,password_hash) VALUES(?,?,?,?)').run(id,'ucenik0'+id,'browser-test',await passwordHash('test-only-password','browser-test'));
  const ASSETS={async fetch(req){let p=new URL(req.url).pathname;if(p==='/')p='/index.html';const file=path.resolve(root,'.'+p);if(!file.startsWith(root+path.sep)||!fs.existsSync(file))return new Response('Not found',{status:404});return new Response(fs.readFileSync(file),{headers:{'Content-Type':p.endsWith('.css')?'text/css':p.endsWith('.js')?'application/javascript':'text/html'}})}};
  // Ephemeral test TLS material stays in memory and is never committed or exported.
  const certificate=await require('selfsigned').generate([{name:'commonName',value:'localhost'}],{days:1,keySize:2048,extensions:[{name:'subjectAltName',altNames:[{type:2,value:'localhost'},{type:7,ip:'127.0.0.1'}]}]});
