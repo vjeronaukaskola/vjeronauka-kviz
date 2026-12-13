@@ -10,3 +10,4 @@ Screenshot_*.png
 .env*
 private/
 backups/
+/server/submission-data.mjs

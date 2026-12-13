@@ -82,3 +82,17 @@ test('2.1.1 nastavnik: odjeljenje, zadatak, CSV, šifra, deaktiviranje i reset b
  await t.locator('#teacherOut').click();await expect(t.getByRole('heading',{name:'Prijava nastavnika'})).toBeVisible();expect((await tc.request.get(base+'/api/admin/overview')).status()).toBe(403);
  }finally{await tc.close();await sc.close()}
 });
+test('Predaja zadatka na početku, ocjena, komentar i dorada',async({browser})=>{
+ const base='https://127.0.0.1:8001',tc=await browser.newContext({ignoreHTTPSErrors:true}),sc=await browser.newContext({ignoreHTTPSErrors:true}),t=await tc.newPage(),s=await sc.newPage(),errors=[];
+ t.on('pageerror',e=>errors.push(e.message));s.on('pageerror',e=>errors.push(e.message));s.on('dialog',d=>d.accept());
+ try{
+ await t.goto(base+'/nastavnik');await t.locator('#password').fill('teacher-browser-test-123');await t.locator('#submitLogin').click();await expect(t.locator('#students tr')).toHaveCount(70);
+ await t.locator('#assignmentTitle').fill('Predaja za ocjenu');await t.locator('#assignmentTarget').selectOption({label:'ucenik05'});await t.locator('#assignmentForm button').click();await expect(t.locator('#assignments')).toContainText('Predaja za ocjenu');
+ await s.goto(base+'/login');await s.locator('#username').fill('ucenik05');await s.locator('#password').fill('test-only-password');await s.locator('#submitLogin').click();await expect(s.locator('#teacherAssignments')).toContainText('Predaja za ocjenu');expect(await s.locator('#login').evaluate(e=>e.firstElementChild.id)).toBe('teacherAssignments');
+ await s.getByRole('link',{name:/Predaja za ocjenu/}).click();await expect(s.locator('#submitAssignment')).toBeEnabled();await s.locator('#resume').click();const correct=await s.evaluate(()=>quizQuestions()[state().position].correct);await s.locator('#options input[value="'+correct+'"]').check();await s.locator('#submitAssignment').click();await expect(s.locator('#assignmentSubmission')).toContainText('Zadatak je predan');await expect(s.locator('#submitAssignment')).toBeDisabled();
+ await t.locator('#submissionRefresh').click();await expect(t.locator('#submissions')).toContainText('1/');await t.locator('#submissions button').first().click();await t.locator('#reviewGrade').selectOption('4');await t.locator('#reviewFeedback').fill('Dobro, nastavi učiti.');await t.locator('#saveGrade').click();await expect(t.locator('#reviewDialog')).not.toBeVisible();
+ await s.reload();await expect(s.locator('#assignmentSubmission')).toContainText('Ocjena: 4');await expect(s.locator('#assignmentSubmission')).toContainText('Dobro, nastavi učiti.');
+ await t.locator('#submissions button').first().click();await t.locator('#returnSubmission').click();await expect(t.locator('#reviewDialog')).not.toBeVisible();await s.reload();await expect(s.locator('#submitAssignment')).toBeEnabled();await s.locator('#submitAssignment').click();await expect(s.locator('#assignmentSubmission')).toContainText('Predaja 2');
+ await s.setViewportSize({width:390,height:844});expect(await s.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBe(true);expect(errors).toEqual([]);
+ }finally{await tc.close();await sc.close()}
+});

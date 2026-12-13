@@ -1,3 +1,4 @@
+import {submissionReview} from './submissions.mjs';
 import {json,passwordHash,randomHex} from './auth.mjs';
 import {audit,readBody,teacherSession} from './teacher-auth.mjs';
 import {catalog} from './catalog.mjs';
@@ -25,10 +26,12 @@ export function report(users,progress,activity,params){
  return {rows,history};
 }
 const usersSQL=`SELECT u.id,u.username,u.active,m.class_id,c.name AS class_name,s.last_login,p.updated_at AS last_save,p.revision FROM quiz_users u LEFT JOIN quiz_class_members m ON m.user_id=u.id LEFT JOIN quiz_classes c ON c.id=m.class_id LEFT JOIN quiz_student_control s ON s.user_id=u.id LEFT JOIN quiz_progress p ON p.user_id=u.id ORDER BY u.id`;
-export async function studentAssignments(db,user){if(!user||user.role==='teacher')return json({error:'unauthorized'},401);const items=await all(db,`SELECT a.id,a.title,a.lesson_id,a.kind,a.due_at FROM quiz_assignments a WHERE a.active=1 AND (a.user_id=? OR a.class_id IN(SELECT class_id FROM quiz_class_members WHERE user_id=?)) ORDER BY a.created_at DESC`,user.id,user.id);return json({items})}
+export async function studentAssignments(db,user){if(!user||user.role==='teacher')return json({error:'unauthorized'},401);const items=await all(db,`SELECT a.id,a.title,a.lesson_id,a.kind,a.due_at,a.active FROM quiz_assignments a WHERE (a.active=1 AND (a.user_id=? OR a.class_id IN(SELECT class_id FROM quiz_class_members WHERE user_id=?))) OR EXISTS(SELECT 1 FROM quiz_assignment_submissions s WHERE s.assignment_id=a.id AND s.user_id=?) ORDER BY a.created_at DESC`,user.id,user.id,user.id);return json({items})}
+
 export async function adminAPI(req,env){
  const teacher=await teacherSession(req,env);if(!teacher)return json({error:'Pristup je dozvoljen samo nastavniku.'},403);
  const db=env.DB,url=new URL(req.url),path=url.pathname;
+ if(path==='/api/admin/submissions')return submissionReview(req,db);
  if(req.method==='GET'){
   if(path==='/api/admin/session')return json({role:'teacher',username:'nastavnik'});
   if(path==='/api/admin/overview')return json({version:'2.1.1',role:'teacher',users:await all(db,usersSQL),classes:await all(db,'SELECT * FROM quiz_classes ORDER BY name'),assignments:await all(db,'SELECT * FROM quiz_assignments ORDER BY created_at DESC'),lessons:catalog.map(l=>({id:l.id,title:l.title}))});

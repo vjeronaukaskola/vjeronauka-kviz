@@ -134,3 +134,31 @@ test('2.1.1: switching roles on a shared browser revokes the previous role sessi
  assert.equal((await w.fetch(req('/api/admin/overview',undefined,teacher),env)).status,403);
  }finally{DB.sql.close()}
 });
+test('Assignments: server scoring, immutable attempts, isolation, review conflicts and resubmission',async()=>{
+ const {auth,DB}=await setup(),w=(await import('../server/auth-worker.mjs')).default,{submissionData}=await import('../server/submission-data.mjs'),{gradeSnapshot}=await import('../server/submissions.mjs');
+ const salt='f'.repeat(32),env={DB,TEACHER_CREDENTIAL:JSON.stringify({salt,hash:await auth.passwordHash('teacher-test-password-123',salt)})},send=(p,b,t)=>w.fetch(req(p,b,t),env),l=submissionData[0];
+ try{
+ const teacher=(await send('/api/teacher/login',{username:'nastavnik',password:'teacher-test-password-123'})).headers.getSetCookie()[0],student=(await enter(auth,DB)).headers.get('set-cookie'),other=(await enter(auth,DB,2)).headers.get('set-cookie');
+ const task=await (await send('/api/admin/assignments',{title:'Test predaje',lessonId:l.id,kind:'quiz',userId:1},teacher)).json();assert.ok(task.id);
+ const snapshot={answers:{[l.questions[0].id]:l.questions[0].correct}},body={assignmentId:task.id,expectedAttempt:0,snapshot};
+ assert.equal((await send('/api/submissions',body,other)).status,403);
+ assert.equal((await w.fetch(req('/api/submissions',body,student,{Origin:'https://evil.example'}),env)).status,403);
+ assert.equal((await send('/api/admin/submissions',undefined,student)).status,403);
+ const saved=await send('/api/submissions',body,student);assert.equal(saved.status,200);const id=(await saved.json()).id;assert.ok(id);
+ let list=await (await send('/api/submissions?assignment='+task.id,undefined,student)).json();assert.equal(list.items[0].correct,1);assert.equal(list.items[0].answered,1);assert.equal(list.items[0].total,l.questions.length);
+ assert.equal((await (await send('/api/submissions?assignment='+task.id,undefined,other)).json()).items.length,0);
+ snapshot.answers={};assert.equal((await (await send('/api/submissions',body,student)).json()).id,id);
+ const review={id,reviewVersion:0,status:'graded',grade:4,feedback:'Dobro urađeno'};
+ assert.equal((await send('/api/admin/submissions',review,teacher)).status,200);
+ assert.equal((await send('/api/admin/submissions',review,teacher)).status,409);
+ assert.equal((await send('/api/admin/submissions',{...review,reviewVersion:1,status:'returned'},teacher)).status,200);
+ assert.equal((await send('/api/submissions',body,student)).status,409);
+ const second=await (await send('/api/submissions',{...body,expectedAttempt:1},student)).json();assert.notEqual(second.id,id);
+ assert.equal((await send('/api/admin/submissions',{...review,reviewVersion:2},teacher)).status,409);
+ list=await (await send('/api/submissions?assignment='+task.id,undefined,student)).json();assert.equal(list.items.length,2);assert.equal(list.items[0].correct,0);assert.equal(list.items[1].correct,1);
+ assert.equal(DB.sql.prepare('SELECT count(*) n FROM quiz_progress').get().n,0);
+ assert.equal(DB.sql.prepare("SELECT count(*) n FROM quiz_admin_audit WHERE action='submission_review'").get().n,2);
+ await send('/api/admin/assignments',{action:'close',id:task.id},teacher);assert.equal((await send('/api/submissions',body,student)).status,409);
+ for(const kind of ['practice','cloze']){const exercises=Object.fromEntries(l.exercises.map(e=>[e.id,{words:kind==='practice'?e.parts:e.gaps.map(i=>e.parts[i].replace(/^[^\p{L}\p{N}]+|[^\p{L}\p{N}]+$/gu,''))}]));const full=gradeSnapshot({lesson_id:l.id,kind},{exercises});assert.equal(full.correct,full.total);for(const e of Object.values(exercises))e.revealed=true;assert.equal(gradeSnapshot({lesson_id:l.id,kind},{exercises}).correct,0)}
+ }finally{DB.sql.close()}
+});

@@ -2,6 +2,10 @@
 
 # Vjeronauka – kviz 2.1
 
+### Cloudflare: predaja i ocjenjivanje zadataka
+
+„Zadaci nastavnika” nalaze se na početku učeničke stranice. Učenik otvori dodijeljeni zadatak, radi lekciju i klikne **Predaj zadatak**. Predaje se snimka trenutnih odgovora te lekcije, uključujući ranije sačuvani rad; ovo nije zaseban nadzirani ispit. Server računa bodove, a nastavnik u **Predani zadaci → Pregledaj rad** upisuje ocjenu 1–5 i komentar ili vraća rad na doradu. Učenik vidi rezultat i komentar nakon osvježavanja. Ranije predaje ostaju sačuvane; daljnje vježbanje ne mijenja predani rad. Vidi [upute i tehničke provjere](docs/PREDAJA-ZADATAKA.md).
+
 ## Cloudflare · prijava za 70 učenika
 
 Nakon nastavnikove potvrde da je u D1 bazu uvezeno 70 naloga, konfiguracija aktivira `server/auth-worker.mjs` i `assets.run_worker_first: true`. GitHub objava automatski pokreće Cloudflare deployment. Zaštićeni ulaz je https://vjeronauka-kviz.vjeronaukaosmuhsinrizvic.workers.dev/ . Prije dijeljenja učenicima provjeriti stvarnu prijavu, odjavu i izolaciju dva naloga.

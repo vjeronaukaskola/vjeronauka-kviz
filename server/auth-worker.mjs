@@ -1,3 +1,4 @@
+import {assignmentSubmissions} from './submissions.mjs';
 import {ensureAdmin} from './admin-schema.mjs';
 import {adminAPI,studentAssignments} from './admin-api.mjs';
 import {teacherSession,teacherLogin,teacherLogout,teacherCookie} from './teacher-auth.mjs';
@@ -28,6 +29,7 @@ export default {
    if(p==='/login')return text(loginHTML);
    if(p==='/css/styles.css')return env.ASSETS.fetch(request);
    const user=await session(request,env.DB);
+   if(p==='/api/submissions')return await assignmentSubmissions(request,env.DB,user);
    if(p==='/api/assignments')return request.method==='GET'?await studentAssignments(env.DB,user):json({error:'method_not_allowed'},405);
    if(p==='/api/session')return user?json({id:user.id,username:user.username,role:'student'}):json({error:'unauthorized'},401);
    if(p==='/api/progress')return await progress(request,env.DB,user);
