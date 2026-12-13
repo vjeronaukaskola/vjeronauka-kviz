@@ -2,7 +2,11 @@
 
 ## Stanje isporuke
 
-Razvoj je pripremljen za Cloudflare Worker. Produkcijska objava čeka nezavisnu, provjerenu kopiju D1 baze i postavljanje privatnog Cloudflare secreta. Postojeći main 5514328361ab22aa092b741b5be23a5fa20f173f ostaje sigurna prethodna verzija dok se ta dva koraka ne dovrše. Ovaj dokument ne potvrđuje objavu niti kopiju produkcijske baze.
+Verzija **2.1.1 je aktivirana na glavnoj Cloudflare adresi 13.12.2026.**, nakon provjerene kopije D1 baze i postavljanja privatnog secreta. Objavljen je testirani commit 15b5a1efa953ed15e7e35202d7ffeb31de78f0b4. Nastavnička prijava: https://vjeronauka-kviz.vjeronaukaosmuhsinrizvic.workers.dev/nastavnik/prijava . Korisničko ime je nastavnik; ista ranije generirana privatna šifra ostaje važeća.
+
+Potvrđeni su stvarna prijava, odjava, zaštićeni panel, prikaz 70 učenika i 34 lekcije, filtrirani rezultati i mobilni prikaz. Direktna provjera baze potvrdila je da su svih 70 identiteta, soli, otisaka šifri i aktivnih stanja, kao i obje postojeće serverske snimke napretka, identični kopiji prije aktivacije. Nastavnički test nije mijenjao učeničke šifre ni rezultate.
+
+Produkcijski Cloudflare build 150969744299 je uspješan. Ranije neuspjele razvojne objave nisu bile aktivacija produkcije.
 
 ## Arhitektura i očuvanje podataka
 
@@ -48,7 +52,7 @@ Stvarni telefon, Safari i pametna tabla traže ručnu provjeru. Produkcijski tes
 |---|---|
 | 2.0 | Postojeća reorganizacija, lokalni napredak i početna stranica sačuvani. |
 | 2.1 | Postojeće greške, statistika, nasumični kvizovi i cloud nastavak sačuvani. |
-| 2.1.1 | Ova nadogradnja: nastavnički panel, uloge i administracija; aktivacija uslovljena backupom i secretom. |
+| 2.1.1 | Ova nadogradnja: nastavnički panel, uloge i administracija; aktivirana nakon backupa i postavljanja secreta. |
 | 2.2 | Planirano: takmičarski režim, nove vrste pitanja, kartice. Nisu uvedeni. |
 | 2.3 | Planirano: odgojni zadaci, audio, ishodi učenja. |
 | 2.4 | Djelimično pripremljeno unaprijed: panel i CSV; štampanje i izvoz testova ostaju planirani. |
@@ -69,3 +73,13 @@ Stvarni telefon, Safari i pametna tabla traže ručnu provjeru. Produkcijski tes
 - Prvo korisničko pokretanje PowerShell skripte zatvorilo je prozor prije završene prijave. Dodan je **scripts/POKRENI-POVEZIVANJE-2.1.1.cmd** koji koristi -NoExit, a PowerShell datoteka ima UTF-8 BOM za Windows PowerShell 5.1. Korisnik treba javiti vidljivu poruku ili dovršiti prijavu.
 
 Službene upute: [Cloudflare secrets](https://developers.cloudflare.com/workers/configuration/secrets/) i [D1 CLI / izvoz](https://developers.cloudflare.com/d1/cli-commands/).
+
+
+## Aktivacija 13.12.2026.
+
+- Kopija prije aktivacije: `output/privatne-kopije/baza-prije-aktivacije-2.1.1-20261213.sql`, sa zasebnim SHA-256 manifestom i potvrđenih 70 naloga. Kopija je privatna, izvan repozitorija.
+- Potvrđen Cloudflare Secret `TEACHER_CREDENTIAL`; vrijednost nije ispisivana niti stavljena u GitHub.
+- Prijava nastavnika ne koristi obrazac „Prijava učenika”. Direktni nastavnički ulaz je `/nastavnik/prijava`, uz vezu s učeničke prijavne stranice.
+- Health endpoint vraća `version: 2.1.1`; stvarna nastavnički prijava i odjava prolaze, a odjavljeni zahtjev za panel podatke dobija 403. Browser nije prijavio JavaScript greške.
+- Provjera baze poslije nadogradnje: `studentCredentialsUnchanged: true`, `progressUnchanged: true`, 70 naloga. Produkcijski testovi su bili samo čitanje podataka, osim normalne nastavničke prijave/odjave i njenog audit zapisa.
+- Testirani kod ima 48 uspješnih Node i 29 uspješnih browser provjera; Cloudflare produkcijska objava je potvrđena. Fizički telefon/Safari i pametna tabla i dalje traže ručnu provjeru.

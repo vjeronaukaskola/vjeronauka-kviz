@@ -1,4 +1,4 @@
-> **Razvoj 2.1.1:** pripremljen nastavnički panel za Cloudflare. Aktivacija čeka provjerenu kopiju baze i privatni secret; vidi [izvještaj i upute](docs/RELEASE-2.1.1.md). Ne pokretati ponovni uvoz učeničkih naloga. GitHub Pages ostaje bez nastavničkog panela.
+> **Cloudflare 2.1.1 aktivna od 13.12.2026.** [Nastavnička prijava](https://vjeronauka-kviz.vjeronaukaosmuhsinrizvic.workers.dev/nastavnik/prijava) je odvojena od učeničke. Svih 70 učeničkih šifri i postojeći napredak sačuvani su i provjereni prema kopiji baze. Vidi [izvještaj i upute](docs/RELEASE-2.1.1.md). Ne pokretati ponovni uvoz naloga. GitHub Pages ostaje bez nastavničkog panela.
 
 # Vjeronauka – kviz 2.1
 
